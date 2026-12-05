@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "investment_id": "IR-002",
+  "name": "Nawojki",
+  "updates": [
+    {
+      "schema_version": "1.0",
+      "investment_id": "IR-002",
+      "update_id": "IR-002-U0006",
+      "revision": 1,
+      "supersedes_revision": null,
+      "event_date": {
+        "start": "2025-12-23",
+        "end": null
+      },
+      "created_at": "2026-12-04",
+      "revised_at": "2026-12-04",
+      "proposed_entry_date": "2026-12-04",
+      "category": "completion",
+      "title": "Zakończono budowę drogi dla rowerów wzdłuż ul. Nawojki",
+      "body": "23 grudnia 2025 r. zakończono budowę drogi dla rowerów po południowej stronie ul. Nawojki, pomiędzy ulicami Piastowską i Miechowską.\n\nW ramach inwestycji powstała droga dla rowerów o nawierzchni asfaltowej, przebudowano chodniki oraz dostosowano sygnalizację świetlną do nowych przejazdów rowerowych. Wykonano również prace związane z infrastrukturą techniczną. [S1, S2]\n\nZadanie zrealizował Zarząd Dróg Miasta Krakowa przy wsparciu środków programu Fundusze Europejskie dla Małopolski 2021–2027. [S6]",
+      "sources": [
+        {
+          "id": "S1",
+          "institution": "UMWM / BIP ZDMK",
+          "title": "Informacja pokontrolna FEMP.03.01-IZ.00-0446/24-004-INF",
+          "url": "https://bip.krakow.pl/plik.php?mode=shw&new=t&wer=0&zid=670774",
+          "publication_date": null,
+          "accessed_at": "2026-12-04",
+          "document_location": "Ustalenia 7.1–7.8, 13.1 oraz 15.1; s. 1, 5–7, 13–15",
+          "supports": "Zgłoszenie robót i zaświadczenie, zakres robót, odbiór końcowy, zawiadomienie PINB, przyjęcie do ewidencji majątku oraz kontrola merytoryczno-finansowa."
+        },
+        {
+          "id": "S2",
+          "institution": "Zarząd Dróg Miasta Krakowa",
+          "title": "Budowa ścieżki rowerowej przy ul. Nawojki (aktualizacja)",
+          "url": "https://zdmk.krakow.pl/nasze-dzialania/budowa-sciezki-rowerowej-przy-ul-nawojki/",
+          "publication_date": "2025-12-23",
+          "accessed_at": "2026-12-04",
+          "document_location": null,
+          "supports": "Rozpoczęcie i zakończenie prac, zakres oraz pierwotny harmonogram."
+        },
+        {
+          "id": "S6",
+          "institution": "Zarząd Dróg Miasta Krakowa",
+          "title": "Unijne dofinansowanie na budowę ścieżki rowerowej przy ul. Nawojki",
+          "url": "https://zdmk.krakow.pl/nasze-dzialania/unijne-dofinansowanie-na-budowe-sciezki-rowerowej-przy-ul-nawojki/",
+          "publication_date": "2025-06-24",
+          "accessed_at": "2026-12-04",
+          "document_location": null,
+          "supports": "Data umowy o dofinansowanie, kwota przyznanego wsparcia, program finansowania i projektowane parametry oraz odcinek."
+        }
+      ],
+      "editorial_status": "approved"
+    }
+  ]
+}

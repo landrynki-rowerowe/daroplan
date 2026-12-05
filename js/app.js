@@ -125,6 +125,7 @@ const krakowGroups=['infra','suggestions','ddr','cpr','allowed','pas','contra'];
 function enableVelo(){if(!selection.has('velo')){previousInfraSelection=new Set(krakowGroups.filter(id=>selection.has(id)));for(const id of krakowGroups)selection.delete(id);selection.add('velo');veloDefaults();}}
 function disableVelo(){selection.delete('velo');if(previousInfraSelection){for(const id of krakowGroups)selection.delete(id);for(const id of previousInfraSelection)selection.add(id);previousInfraSelection=null;}}
 const sources={
+ investments:{type:'geojson',data:'data/investments/investments.geojson'},
  infra:{type:'vector',url:'mapbox://ibikekrk.cmmypfiet2x4g1opbk9r00o65-059oo'},
  tempoLines:{type:'vector',url:'mapbox://ibikekrk.cm3korqja33ub1pn91bx6ig9w-33wp9'},
  counters:{type:'vector',url:'mapbox://ibikekrk.cjxuf77kl0cuq2iqltb1a83kq-79d7h'},
@@ -172,6 +173,7 @@ async function loadAudytyDirect(){
 }
 const layerGroups=[
  {id:'infra',title:'Infrastruktura rowerowa'}, {id:'suggestions',title:'Sugerowane trasy w ruchu ogólnym'},
+ {id:'investments',title:'Inwestycje rowerowe — mapa'},
  {id:'construction',title:'W budowie'}, {id:'tempoLines',title:'Tempo 30 — ulice'}, {id:'tempo20',title:'Tempo 20 — strefy zamieszkania'}, {id:'counters',title:'Liczniki rowerowe'},
  {id:'stojaki',title:'Stojaki rowerowe'}, {id:'shelters',title:'Wiaty rowerowe'},
  {id:'supports',title:'Podpórki'}, {id:'repairs',title:'Stacje naprawy'},
@@ -298,6 +300,10 @@ if(map.getLayer('dp-borders')){
  map.setPaintProperty('dp-borders','line-width',['*',1.5,originalWidth]);
 }
 styleLayer('zamaledowania','residences','dp-residences','residences');
+// Optional independent investment overlay; all geometry uses investment_id.
+add('investment-area',{id:'dp-investment-area',type:'fill',source:'dp-investments',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':'#8b46c7','fill-opacity':0.24}},'investments');
+add('investment-line',line('investment-line','dp-investments',null,'#8b46c7',['in',['geometry-type'],['literal',['LineString','Polygon']]],null,5),'investments');
+add('investment-point',circle('investment-point','dp-investments',null,'#8b46c7',['==',['geometry-type'],'Point']),'investments');
 }
 // Jedna droga odbudowy warstw po KAŻDEJ zmianie podkładu.
 // Nie uruchamiamy jej zanim metadane tilesetów i kopia stylu będą dostępne.
@@ -787,7 +793,9 @@ function storyDasieMaterials(ids){
  return dasieMaterialsView(features);
 }
 
-function selectedFeature(e){const f=e.features?.find(x=>layerIndex.has(x.layer.id));if(!f)return;const group=layerIndex.get(f.layer.id);if(group==='counters'&&window.DPRuch?.visible()){window.DPRuch.clickFeature(f);return;}if(group==='sim'){
+function showInvestmentList(){if(!window.DPInvestments)return;clearSelection09();ui.content.replaceChildren(window.DPInvestments.list(showInvestmentHistory));openPanel('content');}
+function showInvestmentHistory(id,name){if(!window.DPInvestments)return;ui.content.replaceChildren(window.DPInvestments.showHistory(id,name,showInvestmentList));openPanel('content');}
+function selectedFeature(e){const f=e.features?.find(x=>layerIndex.has(x.layer.id));if(!f)return;const group=layerIndex.get(f.layer.id);if(group==='investments'){const p=f.properties||{};if(/^IR-\d{3}$/.test(String(p.investment_id||''))){highlightFeature(f);showInvestmentHistory(p.investment_id,p.name||p.investment_id);}return;}if(group==='counters'&&window.DPRuch?.visible()){window.DPRuch.clickFeature(f);return;}if(group==='sim'){
  if(!highlightSimRoute(f))highlightFeature(f);
 }else if(group==='study'){
  if(!highlightStudyRoute(f))highlightFeature(f);
@@ -833,10 +841,10 @@ function renderTweet(id,container){
    if(++tries>40){clearInterval(interval);fallback()}
   },200);
 }
-function attachClicks(){map.on('click',e=>{if(window.DPNarratives?.active())return;if(window.DPRuch?.visible()&&map.getLayer('dp-ruch-points')){const fs=map.queryRenderedFeatures(e.point,{layers:['dp-ruch-points']});if(fs.length){window.DPRuch.clickFeature(fs[0]);return;}}const ids=[...layerIndex.keys()].filter(id=>map.getLayer(id)&&map.getLayoutProperty(id,'visibility')!=='none'&&!(mode==='ruch'&&layerIndex.get(id)?.startsWith('infra:')));const feats=ids.length?map.queryRenderedFeatures(e.point,{layers:ids}):[];if(feats.length){const openAudit=feats.find(f=>f.layer.id==='dp-audyty-otwarte-punkty');if(openAudit){selectedFeature({features:[openAudit]});return;}const cluster=feats.find(f=>f.layer.id==='dp-audyty-zamkniete-klastry');if(cluster){const source=map.getSource('dp-audytyZamkniete');source.getClusterExpansionZoom(cluster.properties.cluster_id,(err,zoom)=>{if(!err)map.easeTo({center:cluster.geometry.coordinates,zoom:Math.min(zoom,16),duration:450})});return;}selectedFeature({features:feats});return} if(activeFeature){clearSelection09();if(mode==='ruch')openRuchPanel();else{renderControls();openPanel('layers')}} });map.on('mousemove',e=>{const ids=[...layerIndex.keys()].filter(id=>map.getLayer(id)&&map.getLayoutProperty(id,'visibility')!=='none'&&!(mode==='ruch'&&layerIndex.get(id)?.startsWith('infra:')));map.getCanvas().style.cursor=ids.length&&map.queryRenderedFeatures(e.point,{layers:ids}).length?'pointer':''})}
+function attachClicks(){map.on('click',e=>{if(window.DPNarratives?.active())return;if(window.DPRuch?.visible()&&map.getLayer('dp-ruch-points')){const fs=map.queryRenderedFeatures(e.point,{layers:['dp-ruch-points']});if(fs.length){window.DPRuch.clickFeature(fs[0]);return;}}const ids=[...layerIndex.keys()].filter(id=>map.getLayer(id)&&map.getLayoutProperty(id,'visibility')!=='none'&&!(mode==='ruch'&&layerIndex.get(id)?.startsWith('infra:')));const feats=ids.length?map.queryRenderedFeatures(e.point,{layers:ids}):[];if(feats.length){const investment=feats.find(f=>layerIndex.get(f.layer.id)==='investments');if(investment){selectedFeature({features:[investment]});return;}const openAudit=feats.find(f=>f.layer.id==='dp-audyty-otwarte-punkty');if(openAudit){selectedFeature({features:[openAudit]});return;}const cluster=feats.find(f=>f.layer.id==='dp-audyty-zamkniete-klastry');if(cluster){const source=map.getSource('dp-audytyZamkniete');source.getClusterExpansionZoom(cluster.properties.cluster_id,(err,zoom)=>{if(!err)map.easeTo({center:cluster.geometry.coordinates,zoom:Math.min(zoom,16),duration:450})});return;}selectedFeature({features:feats});return} if(activeFeature){clearSelection09();if(mode==='ruch')openRuchPanel();else{renderControls();openPanel('layers')}} });map.on('mousemove',e=>{const ids=[...layerIndex.keys()].filter(id=>map.getLayer(id)&&map.getLayoutProperty(id,'visibility')!=='none'&&!(mode==='ruch'&&layerIndex.get(id)?.startsWith('infra:')));map.getCanvas().style.cursor=ids.length&&map.queryRenderedFeatures(e.point,{layers:ids}).length?'pointer':''})}
 // 0.9.1: niezależne presety warstw dla modułów i kontrolowane nakładki.
 const moduleLayerIds={
- infra:['infra','suggestions','construction','ddr','cpr','allowed','pas','contra','stojaki','shelters','supports','repairs'],
+ infra:['infra','suggestions','construction','ddr','cpr','allowed','pas','contra','stojaki','shelters','supports','repairs','investments'],
  ruch:['counters'],
  historia:['dasie','construction'],
  trasy:['velo','velo-ddr','velo-droga','velo-inna','velo-budowa','velo-plan','velo-nieokreslone','velo-objazdy','sim','study'],
@@ -883,7 +891,7 @@ const compactLayerOrder=[
  'stojaki','shelters','supports','repairs','counters','dasie',
  'velo','velo-ddr','velo-droga','velo-inna','velo-budowa','velo-plan',
  'velo-nieokreslone','velo-objazdy','sim','study',
- 'audyty','tempoLines','tempo20','residences','crossings'
+ 'audyty','tempoLines','tempo20','residences','crossings','investments'
 ];
 const urlLayerIds=new Set(compactLayerOrder);
 function encodeCompactLayers(){
@@ -1001,7 +1009,7 @@ function renderControls(){
  infraHeader.append(row('infra','Infrastruktura rowerowa'));
  const expand=document.createElement('button');expand.type='button';expand.className='expand-infra';expand.textContent=infraExpanded?'▾':'▸';expand.title=infraExpanded?'Zwiń kategorie':'Rozwiń kategorie';expand.setAttribute('aria-expanded',String(infraExpanded));expand.onclick=()=>{infraExpanded=!infraExpanded;renderControls()};infraHeader.append(expand);if(mode==='infra')box.append(infraHeader);
  if(mode==='infra'&&infraExpanded){const wrap=document.createElement('div');wrap.className='infra-children';for(const cat of infraCategories)wrap.append(row(cat.id,cat.name,swatch(cat.color,cat.dash)));box.append(wrap)}
- const legend={suggestions:['#e32626','dotted'],construction:['#ee9a12','dashed'],tempoLines:['#f5d51b',null],tempo20:['#ffb767',null],counters:['#f47a20',null],dasie:['#dc2424',null]};
+ const legend={investments:['#8b46c7',null],suggestions:['#e32626','dotted'],construction:['#ee9a12','dashed'],tempoLines:['#f5d51b',null],tempo20:['#ffb767',null],counters:['#f47a20',null],dasie:['#dc2424',null]};
  for(const layer of layerGroups){if(layer.id==='infra'||!moduleLayerIds[mode].includes(layer.id))continue;const detail=legend[layer.id];box.append(row(layer.id,layer.title,detail?swatch(...detail):null));if(layer.id==='crossings'){
   const crossingLegend=[['#2878d0','Wykonane przez ZDMK'],['#ee8b27','Trwa remont / budowa'],['#db4242','Propozycje społeczne'],['#904ac3','Priorytet — do zrobienia'],['#858b94','Wykonane przez NZDR']];
   const block=document.createElement('div');block.className='infra-children';
@@ -1016,6 +1024,7 @@ function renderControls(){
  const note=textNode('div','Włączenie VeloMałopolski ukrywa sieć Krakowa. Możesz ją ponownie włączyć powyżej.','fixed-layer-note');box.append(note);
  }}
  if(mode!=='wiecej'){const label=textNode('h3','Dodatkowe nakładki');box.append(label);for(const id of addonLayers){const group=layerGroups.find(layer=>layer.id===id);if(group)box.append(row(id,group.title))}}
+ if(mode==='infra'){const b=textNode('button','Inwestycje rowerowe — historia','dp-investment-button');b.type='button';b.onclick=showInvestmentList;box.prepend(b);}
  if(mode==='historia'){
   if(dasieCmsError)box.append(textNode('p','DASIE CMS niedostępny: '+dasieCmsError,'note'));
   const narratives=textNode('button','Opowieści','dp-landrynki-open');narratives.type='button';narratives.onclick=()=>window.DPNarratives?.start();box.prepend(narratives);

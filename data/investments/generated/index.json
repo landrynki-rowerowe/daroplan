@@ -1,0 +1,11 @@
+{
+  "schema_version": "1.0",
+  "investments": [
+    {
+      "investment_id": "IR-002",
+      "update_count": 1,
+      "history_file": "IR-002.json",
+      "name": "Nawojki"
+    }
+  ]
+}
