@@ -1,0 +1,10 @@
+{
+  "test_only": true,
+  "description": "TEST INTEGRACJI – bez danych inwestycji i bez wdrożenia.",
+  "schema_version": "1.0",
+  "checks": [
+    "UTF-8",
+    "create",
+    "readback"
+  ]
+}
