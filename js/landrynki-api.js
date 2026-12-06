@@ -21,7 +21,9 @@
    title:asText(x.title),
    routeCount:Number.isInteger(x.route_count)&&x.route_count>=0?x.route_count:0,
    excerpt:asText(x.excerpt),
-   featuredImageUrl:imageURL(x.featured_image_url)
+   featuredImageUrl:imageURL(x.featured_image_url),
+   // Prostokąt tras z listy (CMS 0.5.2, audyt B8); starsze API go nie ma.
+   bbox:Array.isArray(x.bbox)&&x.bbox.length===4&&x.bbox.every(Number.isFinite)&&Math.abs(x.bbox[0])<=180&&Math.abs(x.bbox[2])<=180&&Math.abs(x.bbox[1])<=90&&Math.abs(x.bbox[3])<=90?Object.freeze(x.bbox.slice()):null
   });
  }
  async function getJSON(url,{signal}={}){
