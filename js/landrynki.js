@@ -6,6 +6,27 @@ let map=null,show=null,onExit=null,active=false,items=[],selected=null,packageDa
 let packageList=[],packagePins=[],detailsCache=new Map(),listSession=0,view='closed',message=null;
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
 const rad=Math.PI/180;
+// C12: przy ograniczeniu ruchu w systemie przejazdy stoją w połowie trasy, bez pętli animacji.
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+let focusNext=null;
+// B10: przerysowanie panelu nie gubi fokusu klawiatury (ten sam element albo nagłówek ekranu).
+function keepFocus(draw){
+ const panel=document.getElementById('infoPanel'),a=document.activeElement;
+ const had=Boolean(panel&&a&&a!==panel&&panel.contains(a));
+ const key=focusNext||(had?a.dataset.focusKey:null);focusNext=null;
+ draw();
+ if(!had)return;
+ const p=document.getElementById('infoPanel');
+ let t=key?p?.querySelector('[data-focus-key="'+CSS.escape(key)+'"]'):null;
+ if(!t){t=p?.querySelector('.dp-landrynki-title');if(t)t.tabIndex=-1}
+ t?.focus({preventScroll:true});
+}
+function startAnimation(){
+ cancelAnimationFrame(frame);frame=0;last=0;
+ if(reduceMotion.matches){for(const obj of items)obj.marker.setLngLat(locate(obj,obj.length/2));return}
+ frame=requestAnimationFrame(loop);
+}
+reduceMotion.addEventListener?.('change',()=>{if(active&&items.length)startAnimation()});
 function meters(a,b){const x=(b[0]-a[0])*rad*Math.cos((a[1]+b[1])*rad/2)*6371000,y=(b[1]-a[1])*rad*6371000;return Math.hypot(x,y)}
 function build(route){
  const points=route.coordinates,parts=[],sum=[0];for(let i=1;i<points.length;i++){const d=meters(points[i-1],points[i]);sum.push(sum[i-1]+d);parts.push(d)}
@@ -35,8 +56,12 @@ function opacity(){
  }
 }
 function refreshOpacity(){if(view==='package')opacity();}
-function back(){selected=null;opacity();render()}
-function exitLandrynki(){deactivate();onExit?.();}
+function back(){if(selected)focusNext='route-'+selected;selected=null;opacity();render()}
+function exitLandrynki(){
+ const panel=document.getElementById('infoPanel'),had=Boolean(panel?.contains(document.activeElement));
+ deactivate();onExit?.();
+ if(had)document.querySelector('.bottom-nav button[data-mode="historia"]')?.focus({preventScroll:true});
+}
 function removeRouteMarkers(){cancelAnimationFrame(frame);frame=0;last=0;for(const obj of items)obj.marker.remove();items=[];active=false;selected=null;packageData=null;}
 function syncPins(){for(const item of packagePins)item.marker.getElement().hidden=view==='closed'||(view==='package'&&packageData?.id===item.id);}
 function onPanelHide(){
@@ -70,7 +95,7 @@ function render({silent=false}={}){
   if(packageData.descriptionHtml){const text=htmlToText(packageData.descriptionHtml);if(text)wrap.append(el('p','dp-landrynki-description',text));}
   const grid=el('div','dp-landrynki-thumbs');
   for(const route of packageData.routes){
-   const b=el('button','dp-landrynki-thumb');b.type='button';b.title=route.name;b.setAttribute('aria-label','Pokaż przejazd: '+route.name);b.style.borderColor=route.color;
+   const b=el('button','dp-landrynki-thumb');b.type='button';b.title=route.name;b.setAttribute('aria-label','Pokaż przejazd: '+route.name);b.style.borderColor=route.color;b.dataset.focusKey='route-'+route.id;
    if(route.youtubeId){const img=el('img');img.src='https://img.youtube.com/vi/'+encodeURIComponent(route.youtubeId)+'/hqdefault.jpg';img.alt='';img.loading='lazy';b.append(img)}else b.append(el('span','','▶'));
    b.onclick=()=>pick(route.id);grid.append(b);
   }
@@ -139,7 +164,7 @@ async function open(id){
   const data=cached||await API().detail(id);
   if(current!==revision)return;
   if(!data.routes.length){console.warn('[Landrynki] Brak poprawnych tras w paczuszce',id);showMessage({title,text:'Ta paczuszka nie ma jeszcze przejazdów do pokazania.',...back});return}
-  detailsCache.set(data.id,data);packageData=data;active=true;view='package';message=null;syncPins();addMarkers(data);render();framePackage();frame=requestAnimationFrame(loop);
+  detailsCache.set(data.id,data);packageData=data;active=true;view='package';message=null;syncPins();addMarkers(data);render();framePackage();startAnimation();
  }catch(err){
   if(current!==revision)return;console.warn('[Landrynki]',err);
   showMessage({title,text:'Nie udało się wczytać tej paczuszki. Sprawdź połączenie z internetem i spróbuj ponownie.',...back,retry:()=>open(id)});
@@ -209,5 +234,5 @@ async function choose(){
   showMessage({title:'Landrynki Rowerowe',text:'Nie udało się wczytać Landrynek. Sprawdź połączenie z internetem i spróbuj ponownie.',...back,retry:choose});
  }
 }
-window.DPLandrynki=Object.freeze({init(m,renderPanel,exitCallback){map=m;show=renderPanel;onExit=exitCallback},choose,open,deactivate,onPanelHide,showCurrent,refreshOpacity,isActive:()=>view!=='closed'});
+window.DPLandrynki=Object.freeze({init(m,renderPanel,exitCallback){map=m;show=(title,node)=>keepFocus(()=>renderPanel(title,node));onExit=exitCallback},choose,open,deactivate,onPanelHide,showCurrent,refreshOpacity,isActive:()=>view!=='closed'});
 })();
