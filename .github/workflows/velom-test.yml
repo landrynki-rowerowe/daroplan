@@ -264,7 +264,7 @@ jobs:
           echo "TEST OK — brak kroków SSH/SCP/FTP i brak zapisu na dhosting."
 
       - name: Udostępnij wyniki testu
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: velom-test-${{ github.run_number }}
           path: |
