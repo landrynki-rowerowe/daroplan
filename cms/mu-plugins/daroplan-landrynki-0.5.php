@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaRoPlan — Landrynki Rowerowe
  * Description: Edytor paczek tras GeoJSON i powiązanych filmów YouTube dla opowieści DaRoPlanu.
- * Version: 0.5.0
+ * Version: 0.5.2
  */
 if (!defined('ABSPATH')) { exit; }
 
@@ -123,6 +123,15 @@ add_action('save_post_drp_story', function ($post_id) {
     update_post_meta($post_id, '_drp_lr_video_lines', $raw_videos);
 });
 
+// 0.5.2 (audyt B8): prostokąt tras w liście, żeby mapa nie pobierała szczegółów każdej paczuszki dla pinezki.
+function drp_lr_bbox($routes) {
+    $box = [INF, INF, -INF, -INF];
+    foreach ($routes as $r) foreach ($r['geometry']['coordinates'] as $c) {
+        $box[0] = min($box[0], $c[0]); $box[1] = min($box[1], $c[1]); $box[2] = max($box[2], $c[0]); $box[3] = max($box[3], $c[1]);
+    }
+    return is_finite($box[0]) ? array_map(static fn($v) => round($v, 6), $box) : null;
+}
+
 function drp_lr_public_payload($post) {
     $raw = (string) get_post_meta($post->ID, '_drp_lr_geojson', true);
     if (!$raw) return null;
@@ -145,7 +154,7 @@ add_action('rest_api_init', function () {
             $out = [];
             foreach ($posts as $p) {
                 $payload = drp_lr_public_payload($p);
-                if ($payload) $out[] = ['id' => $payload['id'], 'title' => $payload['title'], 'route_count' => count($payload['routes'])];
+                if ($payload) $out[] = ['id' => $payload['id'], 'title' => $payload['title'], 'route_count' => count($payload['routes']), 'bbox' => drp_lr_bbox($payload['routes'])];
             }
             return rest_ensure_response($out);
         },

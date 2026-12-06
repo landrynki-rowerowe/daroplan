@@ -186,12 +186,15 @@ function renderList(){
  show('Landrynki Rowerowe',box);
 }
 function addPackagePin(data,label){
- if(view==='closed'||packagePins.some(p=>p.id===data.id))return;
  const points=data.routes.flatMap(r=>r.coordinates);
  if(!points.length)return;
  let minLon=Infinity,minLat=Infinity,maxLon=-Infinity,maxLat=-Infinity;
  for(const [lon,lat] of points){minLon=Math.min(minLon,lon);minLat=Math.min(minLat,lat);maxLon=Math.max(maxLon,lon);maxLat=Math.max(maxLat,lat)}
- const center=[(minLon+maxLon)/2,(minLat+maxLat)/2];
+ addPackagePinAt(data.id,[(minLon+maxLon)/2,(minLat+maxLat)/2],label);
+}
+function addPackagePinAt(id,center,label){
+ if(view==='closed'||packagePins.some(p=>p.id===id))return;
+ const data={id};
  const button=el('button','dp-landrynki-package-pin');
  const avatar=el('img','dp-landrynki-package-avatar');avatar.src='assets/landrynki-avatar.jpg';avatar.alt='';avatar.width=44;avatar.height=44;avatar.draggable=false;button.append(avatar);
  button.type='button';button.title='Landrynki: '+label;button.setAttribute('aria-label','Otwórz paczuszkę Landrynek: '+label);
@@ -206,8 +209,9 @@ function focusPins(){
  map.fitBounds(bounds,{padding:mobile?{top:80,bottom:Math.round(innerHeight*.52),left:40,right:40}:{top:80,bottom:80,left:50,right:Math.min(510,Math.round(innerWidth*.37))},maxZoom:13.5,duration:600});
 }
 async function loadPins(list,session){
- // Pozycja paczuszki wynika z geometrii jej tras, bez dodatkowych pól CMS.
- const results=await Promise.allSettled(list.map(async entry=>{
+ // Pozycja paczuszki: środek prostokąta tras z listy (audyt B8); bez niego (starsze API) z geometrii szczegółów.
+ for(const entry of list)if(entry.bbox)addPackagePinAt(entry.id,[(entry.bbox[0]+entry.bbox[2])/2,(entry.bbox[1]+entry.bbox[3])/2],entry.title);
+ const results=await Promise.allSettled(list.filter(entry=>!entry.bbox).map(async entry=>{
   const data=await API().detail(entry.id);
   if(session!==listSession||view==='closed')return;
   detailsCache.set(data.id,data);addPackagePin(data,entry.title);
