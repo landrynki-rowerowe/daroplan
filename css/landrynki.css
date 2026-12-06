@@ -19,7 +19,7 @@
 .dp-landrynki-card-text{display:flex;flex-direction:column;gap:6px;min-width:0}
 .dp-landrynki-card-text strong{font-size:15px}
 .dp-landrynki-card-text small{font-size:13px;color:#64747d}
-@media(max-width:700px){.dp-landrynki-thumbs{gap:12px 8px}.dp-landrynki-dot{width:25px;height:25px}}
+@media(max-width:880px){.dp-landrynki-thumbs{gap:12px 8px}.dp-landrynki-dot{width:25px;height:25px}}
 
 /* Paczuszki jako nieruchome punkty wejściowe na mapie, oddzielone od animowanych przejazdów. */
 .dp-landrynki-package-pin{

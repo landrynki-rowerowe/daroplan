@@ -56,7 +56,7 @@ function render({silent=false}={}){
   heading.append(b,el('h2','dp-landrynki-title',route.name));wrap.append(heading);
   if(route.youtubeId){
    const video=el('iframe','dp-landrynki-video');
-   const desktop=window.matchMedia('(min-width:701px)').matches;
+   const desktop=window.matchMedia('(min-width:881px)').matches;
    // Autoplay w przeglądarkach desktopowych działa niezawodniej z wyciszonym dźwiękiem.
    video.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(route.youtubeId)+'?rel=0&playsinline=1'+(desktop?'&autoplay=1&mute=1':'');
    video.title='Film: '+route.name;video.loading='lazy';video.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';video.allowFullscreen=true;wrap.append(video);
@@ -126,7 +126,7 @@ function framePackage(){
  const pts=packageData.routes.flatMap(r=>r.coordinates);
  if(!pts.length)return;
  const bounds=new mapboxgl.LngLatBounds(pts[0],pts[0]);pts.forEach(p=>bounds.extend(p));
- const mobile=window.matchMedia('(max-width:700px)').matches;
+ const mobile=window.matchMedia('(max-width:880px)').matches;
  map.fitBounds(bounds,{padding:mobile?{top:90,bottom:Math.round(innerHeight*.48),left:45,right:45}:{top:85,bottom:85,left:55,right:Math.min(560,Math.round(innerWidth*.40))},maxZoom:16,duration:650});
 }
 async function open(id){
@@ -177,7 +177,7 @@ function addPackagePin(data,label){
 function focusPins(){
  if(view!=='list'||!packagePins.length)return;
  const pts=packagePins.map(p=>p.center),bounds=new mapboxgl.LngLatBounds(pts[0],pts[0]);pts.forEach(p=>bounds.extend(p));
- const mobile=window.matchMedia('(max-width:700px)').matches;
+ const mobile=window.matchMedia('(max-width:880px)').matches;
  map.fitBounds(bounds,{padding:mobile?{top:80,bottom:Math.round(innerHeight*.52),left:40,right:40}:{top:80,bottom:80,left:50,right:Math.min(510,Math.round(innerWidth*.37))},maxZoom:13.5,duration:600});
 }
 async function loadPins(list,session){

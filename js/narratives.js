@@ -44,7 +44,7 @@ function restoreHighlight(){
   if(map.isStyleLoaded()&&map.getSource('dp-dasieCms'))highlight();
  });
 }
-function padding(layout){if(layout!=='split')return {top:0,bottom:0,left:0,right:0};const r=root.closest('#infoPanel')?.getBoundingClientRect()||root.getBoundingClientRect();return innerWidth<=700?{top:0,left:0,right:0,bottom:Math.round(r.height)}:{top:0,left:0,bottom:0,right:Math.round(r.width)}}
+function padding(layout){if(layout!=='split')return {top:0,bottom:0,left:0,right:0};const r=root.closest('#infoPanel')?.getBoundingClientRect()||root.getBoundingClientRect();return innerWidth<=880?{top:0,left:0,right:0,bottom:Math.round(r.height)}:{top:0,left:0,bottom:0,right:Math.round(r.width)}}
 function scene(i){
  if(!scenes[i])return;
  index=i;

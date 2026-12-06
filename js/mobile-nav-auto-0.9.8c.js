@@ -3,7 +3,7 @@
   const nav=document.querySelector('.bottom-nav');
   const panel=document.getElementById('infoPanel');
   if(!nav||!panel)return;
-  const mq=window.matchMedia('(max-width:700px)');
+  const mq=window.matchMedia('(max-width:880px)');
   const targets=[document.getElementById('layersMenu'),document.getElementById('infoContent')].filter(Boolean);
   const previous=new WeakMap();
   let deltaDown=0;

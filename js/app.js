@@ -30,7 +30,7 @@ function restoreStoryScroll(){
  });
 }
 
-const isMobileSheet = ()=>window.matchMedia('(max-width:700px)').matches;
+const isMobileSheet = ()=>window.matchMedia('(max-width:880px)').matches;
 function sheetSizes(){
  const h=window.innerHeight;
  return {hidden:0,half:Math.round(h*.52),full:Math.max(240,h-12)};
@@ -99,7 +99,7 @@ function setupMobileSheet(){
 
 function updatePanelCamera(animate=true){
  if(!map)return;
- const isSmall=window.matchMedia('(max-width:700px)').matches;
+ const isSmall=window.matchMedia('(max-width:880px)').matches;
  const isOpen=!ui.panel.classList.contains('hidden');
  // Na wąskim ekranie nie odsuwamy mapy na siłę pod szeroką nakładkę.
  const width=(!isSmall&&isOpen)?Math.min(Math.round(ui.panel.getBoundingClientRect().width),Math.round(window.innerWidth*.48)):0;
@@ -424,7 +424,7 @@ function highlightFeature(feature){
  gather(geometry.coordinates);
  if(pts.length){const bounds=pts.reduce((b,p)=>b.extend(p),new mapboxgl.LngLatBounds(pts[0],pts[0]));
    if(pts.length===1)map.easeTo({center:pts[0],zoom:Math.max(map.getZoom(),14),duration:550,padding:{...panelPadding(),left:25,top:75,bottom:100}});
-   else map.fitBounds(bounds,{maxZoom:15.4,padding:{...panelPadding(),left:50,right:Math.max(panelCameraWidth+40,45),top:95,bottom:window.innerWidth<=700?200:95},duration:600});
+   else map.fitBounds(bounds,{maxZoom:15.4,padding:{...panelPadding(),left:50,right:Math.max(panelCameraWidth+40,45),top:95,bottom:window.innerWidth<=880?200:95},duration:600});
  }
 }
 // Identyfikator logiczny SIM jest niezależny od granic kafelków.
@@ -465,7 +465,7 @@ function highlightWholeFeatures(features,selected){
  const pts=[];const gather=c=>{if(typeof c?.[0]==='number'&&Number.isFinite(c[0])&&Number.isFinite(c[1]))pts.push(c);else if(Array.isArray(c))c.forEach(gather)};
  features.forEach(f=>gather(f.geometry?.coordinates));
  if(pts.length){const bounds=pts.reduce((b,p)=>b.extend(p),new mapboxgl.LngLatBounds(pts[0],pts[0]));
-  map.fitBounds(bounds,{maxZoom:15.4,padding:{left:50,right:Math.max(panelCameraWidth+40,50),top:90,bottom:window.innerWidth<=700?190:90},duration:600});}
+  map.fitBounds(bounds,{maxZoom:15.4,padding:{left:50,right:Math.max(panelCameraWidth+40,50),top:90,bottom:window.innerWidth<=880?190:90},duration:600});}
  return true;
 }
 async function highlightWholeVelo(feature){
@@ -618,7 +618,7 @@ function updatePanelTab(){
  btn.title=opened?'Zwiń panel':'Rozwiń panel';
  btn.setAttribute('aria-expanded',String(opened));
  const rect=ui.panel.getBoundingClientRect();
- const small=window.matchMedia('(max-width:700px)').matches;
+ const small=window.matchMedia('(max-width:880px)').matches;
  btn.style.right=(!small&&opened)?Math.max(0,window.innerWidth-rect.left-1)+'px':'0px';
 }
 function closePanel(){if(isMobileSheet()){setMobileSheet('hidden');return;}rememberStoryScroll();window.DPLandrynki?.onPanelHide();ui.panel.classList.remove('welcome-view');clearFeatureHighlight();ui.panel.classList.add('hidden');document.body.classList.remove('panel-open');$('layersBtn').setAttribute('aria-expanded','false');updatePanelTab();updatePanelCamera();}

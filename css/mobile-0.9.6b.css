@@ -1,5 +1,5 @@
 /* DaRoPlan 0.9.6b-mobile: dolny panel obsługiwany gestami. Tylko urządzenia mobilne. */
-@media (max-width:700px) {
+@media (max-width:880px) {
   html,body,#map {height:100%;height:100dvh;}
   #layersBtn.dp-panel-tab {display:none!important;}
   #infoPanel.info-panel {
@@ -45,6 +45,6 @@
   .bottom-nav {position:fixed!important;z-index:10001!important;bottom:calc(11px + env(safe-area-inset-bottom))!important;}
   .mapboxgl-ctrl-bottom-left,.mapboxgl-ctrl-bottom-right {bottom:calc(83px + env(safe-area-inset-bottom))!important;}
 }
-@media (max-width:700px) and (orientation:landscape) {
+@media (max-width:880px) and (orientation:landscape) {
  #infoPanel.info-panel {max-height:calc(100dvh - 8px)!important;}
 }
