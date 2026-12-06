@@ -1,5 +1,5 @@
 /* 0.9.8c: tylko na telefonach. Pozycja menu jest niezmienna, gdy menu jest widoczne. */
-@media (max-width: 700px) {
+@media (max-width:880px) {
   .bottom-nav {
     transition: translate 210ms cubic-bezier(.2,.7,.25,1), opacity 210ms ease !important;
     will-change: translate;
@@ -11,6 +11,6 @@
     pointer-events: none;
   }
 }
-@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+@media (max-width:880px) and (prefers-reduced-motion: reduce) {
   .bottom-nav { transition: none !important; }
 }
