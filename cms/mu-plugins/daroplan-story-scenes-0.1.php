@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaRoPlan — Opowieści i Sceny
  * Description: Etap 1 — organizacja Scen, parametry kamery, zasoby DASIE i odrębne API /narratives.
- * Version: 0.1.2
+ * Version: 0.1.3
  */
 if (!defined('ABSPATH')) exit;
 
@@ -86,7 +86,11 @@ function drps01_scene_box($post) {
         echo '<option value="'.(int)$story->ID.'" '.selected($story_id,$story->ID,false).'>'.esc_html(get_the_title($story)).'</option>';
     }
     echo '</select></p><p><label for="drps01_layout"><strong>Układ Sceny</strong></label><br><select name="drps01_layout" id="drps01_layout">';
-    foreach (drps01_layouts() as $key => $name) echo '<option value="'.esc_attr($key).'" '.selected($layout,$key,false).'>'.esc_html($name).'</option>';
+    // 0.1.3 (audyt C24): mapa nie obsługuje jeszcze nakładki multimedialnej; bez wyboru, chyba że już ustawiona.
+    foreach (drps01_layouts() as $key => $name) {
+        $soon = $key === 'overlay';
+        echo '<option value="'.esc_attr($key).'" '.selected($layout,$key,false).($soon && $layout !== $key ? ' disabled' : '').'>'.esc_html($name.($soon ? ' (jeszcze niedostępne na mapie)' : '')).'</option>';
+    }
     echo '</select></p><p><strong>Kamera mapy</strong> (wersja 0.1: wartości liczbowe, wizualny edytor później)</p>';
     echo '<p><label for="drps01_order"><strong>Kolejność Sceny</strong></label><br><input type="number" id="drps01_order" name="drps01_order" min="0" max="2147483647" step="1" value="'.esc_attr((string)$post->menu_order).'"></p><p class="description">Sceny są wyświetlane od najmniejszej do największej wartości.</p>';
     $fields = [
@@ -100,7 +104,25 @@ function drps01_scene_box($post) {
     foreach ($fields as $key => $field) {
         echo '<label style="display:block;min-width:160px">'.esc_html($field[0]).'<br><input type="number" name="drps01_'.esc_attr($key).'" step="'.esc_attr($field[2]).'" value="'.esc_attr((string)$field[1]).'" style="width:155px"></label>';
     }
-    echo '</div><p class="description">Warstwy i filtry dodamy w kolejnych etapach. Inne pola konfiguracji są zachowywane.</p>';
+    echo '</div><p id="drps01_camera_note" role="status" style="color:#b32d2e;margin:6px 0 0"></p><p class="description">Warstwy i filtry dodamy w kolejnych etapach. Inne pola konfiguracji są zachowywane.</p>';
+    // 0.1.3 (audyt C23): błędna kamera blokuje zapis z komunikatem, zamiast cicho porzucać wszystkie zmiany.
+    echo '<script>(function(){
+      var limits={lon:[-180,180,"Długość geograficzna"],lat:[-85,85,"Szerokość geograficzna"],zoom:[0,22,"Zoom"],bearing:[-360,360,"Obrót"],pitch:[0,85,"Pochylenie"]};
+      var note=document.getElementById("drps01_camera_note"),locked=false;
+      function store(n){try{return (window.wp&&wp.data&&wp.data.dispatch)?(wp.data.dispatch(n)||null):null}catch(e){return null}}
+      var editor=store("core/editor"),notices=store("core/notices");
+      function check(){
+        var bad=[];
+        Object.keys(limits).forEach(function(k){var el=document.querySelector("[name=drps01_"+k+"]");if(!el)return;var v=el.value.trim(),n=Number(v),ok=v!==""&&isFinite(n)&&n>=limits[k][0]&&n<=limits[k][1];el.style.outline=ok?"":"2px solid #b32d2e";if(!ok)bad.push(limits[k][2]+" ("+limits[k][0]+"…"+limits[k][1]+")");});
+        var msg=bad.length?"Popraw kamerę Sceny: "+bad.join(", ")+". Do tego czasu zapis jest zablokowany.":"";
+        note.textContent=msg;
+        if(editor&&editor.lockPostSaving&&(!!msg)!==locked){msg?editor.lockPostSaving("drps01-camera"):editor.unlockPostSaving("drps01-camera");}
+        locked=!!msg;
+        if(notices&&notices.removeNotice){notices.removeNotice("drps01-camera");if(msg)notices.createErrorNotice(msg,{id:"drps01-camera",isDismissible:false});}
+      }
+      document.addEventListener("input",function(e){if(e.target&&e.target.name&&e.target.name.indexOf("drps01_")===0)check();});
+      check();
+    })();</script>';
 }
 function drps01_dasie_box($post) {
     $config = drps01_scene_config($post->ID);
@@ -148,23 +170,27 @@ add_action('save_post_drp_scene', function($post_id) {
     if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['drps01_nonce'])), 'drps01_save') || !current_user_can('edit_post', $post_id)) return;
     $parent = absint($_POST['drps01_parent'] ?? 0);
     if ($parent && (!drps01_is_narrative($parent) || !current_user_can('edit_post', $parent))) return;
+    // 0.1.3 (audyt C23): błędna kamera nie blokuje zapisu pozostałych pól; zostaje poprzednia kamera.
     $numbers = [];
+    $camera_ok = true;
     foreach (['lon','lat','zoom','bearing','pitch'] as $key) {
         $v = isset($_POST['drps01_'.$key]) ? trim((string)wp_unslash($_POST['drps01_'.$key])) : '';
-        if ($v === '' || !is_numeric($v)) return;
+        if ($v === '' || !is_numeric($v)) { $camera_ok = false; break; }
         $numbers[$key]=(float)$v;
     }
-    if ($numbers['lon'] < -180 || $numbers['lon'] > 180 || $numbers['lat'] < -85 || $numbers['lat'] > 85 ||
+    if ($camera_ok && ($numbers['lon'] < -180 || $numbers['lon'] > 180 || $numbers['lat'] < -85 || $numbers['lat'] > 85 ||
         $numbers['zoom'] < 0 || $numbers['zoom'] > 22 || $numbers['bearing'] < -360 || $numbers['bearing'] > 360 ||
-        $numbers['pitch'] < 0 || $numbers['pitch'] > 85) return;
+        $numbers['pitch'] < 0 || $numbers['pitch'] > 85)) $camera_ok = false;
     $layout = sanitize_key(wp_unslash($_POST['drps01_layout'] ?? 'split'));
     if (!array_key_exists($layout, drps01_layouts())) $layout = 'split';
     $config = drps01_scene_config($post_id);
     $config['schema_version']=1;
-    $camera = is_array($config['camera'] ?? null) ? $config['camera'] : [];
-    $camera['center']=[$numbers['lon'], $numbers['lat']];
-    foreach (['zoom','bearing','pitch'] as $key) $camera[$key] = $numbers[$key];
-    $config['camera']=$camera;
+    if ($camera_ok) {
+        $camera = is_array($config['camera'] ?? null) ? $config['camera'] : [];
+        $camera['center']=[$numbers['lon'], $numbers['lat']];
+        foreach (['zoom','bearing','pitch'] as $key) $camera[$key] = $numbers[$key];
+        $config['camera']=$camera;
+    }
     if (!is_array($config['resources'] ?? null)) $config['resources']=[];
     if (isset($_POST['drps01_dasie_present'])) {
         $incoming = is_array($_POST['drps01_dasie_ids'] ?? null) ? wp_unslash($_POST['drps01_dasie_ids']) : [];
