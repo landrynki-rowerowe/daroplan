@@ -6,9 +6,22 @@ let map,host,root,story,scenes=[],index=0,snapshot=null,request=0,active=false,r
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
 function button(text,fn){const b=el('button',text);b.type='button';b.onclick=fn;return b}
 async function json(url){const r=await fetch(url,{cache:'no-store',mode:'cors',credentials:'omit'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+// B10: przy przerysowaniu panelu fokus zostaje w panelu: ten sam przycisk nawigatora albo nagłówek.
+function focusKey(){const a=document.activeElement;return root&&a&&root.contains(a)?(a.dataset.focusKey||'heading'):null}
+function refocus(key){
+ if(!key||!root)return;
+ const pick=k=>root.querySelector('[data-focus-key="'+k+'"]:not(:disabled)');
+ let t=key==='prev'?pick('prev')||pick('next'):key==='next'?pick('next')||pick('prev'):null;
+ if(!t){t=root.querySelector('h3')||root.querySelector('h2');if(t)t.tabIndex=-1}
+ t?.focus({preventScroll:true});
+}
+function focusStoryButton(had){if(had)document.querySelector('.bottom-nav button[data-mode="historia"]')?.focus({preventScroll:true})}
 function mount(){if(root)return;root=el('section',null,'dp-narrative');root.setAttribute('aria-label','Opowieści DaRoPlanu');host.show(root)}
 function screen(title){
+ const key=focusKey();
  mount();root.replaceChildren();
+ // Mikrozadanie wykona się po synchronicznym dorysowaniu reszty ekranu.
+ if(key)queueMicrotask(()=>refocus(key));
  const h=el('header');
  const back=button('←',()=>exit());back.className='dp-story-back';back.setAttribute('aria-label','Wróć do modułu STORY');back.title='Wróć do modułu STORY';
  h.append(back,el('h2',title));root.append(h);
@@ -52,9 +65,9 @@ function scene(i){
  root.dataset.layout=layout;
  screen(plain(story.title)||'Opowieść');
  const nav=el('nav',null,'dp-narrative-scene-nav');nav.setAttribute('aria-label','Nawigacja scenami');
- const prev=button('‹ Wstecz',()=>scene(index-1));prev.disabled=index===0;
+ const prev=button('‹ Wstecz',()=>scene(index-1));prev.disabled=index===0;prev.dataset.focusKey='prev';
  const count=el('span',(index+1)+' / '+scenes.length,'dp-narrative-scene-count');count.setAttribute('aria-live','polite');
- const next=button('Dalej ›',()=>scene(index+1));next.disabled=index===scenes.length-1;
+ const next=button('Dalej ›',()=>scene(index+1));next.disabled=index===scenes.length-1;next.dataset.focusKey='next';
  nav.append(prev,count,next);root.append(nav);
  root.append(el('h3',s.title||'Scena'));
  root.append(safeContent(s.content_html));
@@ -69,6 +82,6 @@ function scene(i){
 async function open(id){const seq=++request;screen('Opowieści');root.append(el('p','Wczytywanie…'));try{const data=await json(endpoint+'/'+encodeURIComponent(id));if(!active||seq!==request)return;if(!Array.isArray(data.scenes)||!data.scenes.length){fail(Error('Brak scen'),list,'Ta Opowieść nie ma jeszcze scen do pokazania.','Wróć do listy Opowieści');return}story=data;scenes=[...data.scenes].sort((a,b)=>Number(a.order||0)-Number(b.order||0));scene(0)}catch(e){if(active&&seq===request)fail(e,()=>open(id))}}
 async function list(){const seq=++request;story=null;scenes=[];removeHighlight();mount();root.dataset.layout='split';screen('Opowieści');root.append(el('p','Wczytywanie…'));try{const data=await json(endpoint);if(!active||seq!==request)return;const items=Array.isArray(data)?data:(data.narratives||data.items||data.results);if(!Array.isArray(items))throw Error('Nieznany format listy Opowieści');screen('Opowieści');if(!items.length)root.append(el('p','Brak opublikowanych opowieści.'));for(const item of items){if(item.id==null)continue;root.append(button(plain(item.title)||('Opowieść '+item.id),()=>open(item.id)))}}catch(e){if(active&&seq===request)fail(e,list)}}
 function start(){if(active||!map||!host)return;const c=map.getCenter();snapshot={center:[c.lng,c.lat],zoom:map.getZoom(),bearing:map.getBearing(),pitch:map.getPitch(),padding:map.getPadding()};active=true;host.enter();list()}
-function exit(restorePanel=true){if(!active)return;active=false;request++;removeHighlight();root?.remove();root=null;story=null;scenes=[];const old=snapshot;snapshot=null;host.leave(restorePanel);if(old){map.stop();map.jumpTo({...old,bearing:0,pitch:0})}}
+function exit(restorePanel=true){if(!active)return;const had=focusKey()!==null;active=false;request++;removeHighlight();root?.remove();root=null;story=null;scenes=[];const old=snapshot;snapshot=null;host.leave(restorePanel);if(old){map.stop();map.jumpTo({...old,bearing:0,pitch:0})}focusStoryButton(had)}
 window.DPNarratives=Object.freeze({init(m,h){map=m;host=h},start,exit,active:()=>active,restore:restoreHighlight,reveal:()=>{if(active)host?.reveal?.()}});
 })();
