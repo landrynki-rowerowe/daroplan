@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: DaRoPlan CMS Geometries
- * Description: DASIE 0.3.5 — wybór geometrii na mapie i Mapbox Draw; relacje wiele-do-wielu.
- * Version: 0.3.5
+ * Description: DASIE 0.3.6 — wybór geometrii na mapie i Mapbox Draw; relacje wiele-do-wielu; powiązane wpisy przy geometrii.
+ * Version: 0.3.6
  */
 if (!defined('ABSPATH')) exit;
 
@@ -37,6 +37,17 @@ function drp03_install() {
     }
 }
 add_action('admin_init', 'drp03_install');
+
+// 0.3.6 (audyt B14): zmiana geometrii zmienia tylko własne tabele, więc sama nie czyści cache stron i REST.
+// Akcja LiteSpeed Cache; bez skutku, gdy wtyczka jest nieaktywna.
+function drp036_purge_cache() { do_action('litespeed_purge_all'); }
+
+// 0.3.6 (DEC-086): „z 1 wpisem”, „z 2 wpisami”.
+function drp036_with_entries($n) { $n = (int)$n; return $n . ' ' . ($n === 1 ? 'wpisem' : 'wpisami'); }
+function drp036_status_label($status) {
+    $map = ['publish' => 'opublikowany', 'draft' => 'szkic', 'pending' => 'oczekuje', 'private' => 'prywatny', 'future' => 'zaplanowany', 'trash' => 'w koszu'];
+    return $map[$status] ?? $status;
+}
 
 function drp03_validate_geojson($raw) {
     if (!is_string($raw) || strlen($raw) > 250000) return new WP_Error('size', 'Geometria jest zbyt duża (maks. 250 KB).');
@@ -108,7 +119,7 @@ function drp03_admin_page() {
     $id = absint($_GET['geometry_id'] ?? 0);
     $record = $id ? $wpdb->get_row($wpdb->prepare("SELECT * FROM $geo WHERE id=%d", $id)) : null;
     if ($id && !$record) wp_die('Nie znaleziono geometrii.');
-    $records = $wpdb->get_results("SELECT id,title,geometry_type,updated_at FROM $geo ORDER BY id DESC LIMIT 200");
+    $records = $wpdb->get_results("SELECT g.id,g.title,g.geometry_type,g.updated_at,COUNT(r.dasie_id) AS links FROM $geo g LEFT JOIN $rel r ON r.geometry_id=g.id GROUP BY g.id ORDER BY g.id DESC LIMIT 200");
     // Podgląd wszystkich geometrii na mapie; osobny od aktywnego obiektu Draw.
     $map_rows = $wpdb->get_results("SELECT id,title,geometry_type,geometry_json FROM $geo ORDER BY id DESC");
     $map_features = [];
@@ -127,7 +138,9 @@ function drp03_admin_page() {
     echo '<div class="wrap"><h1>Geometrie DASIE 0.3.5</h1><p>Edytor Mapbox Draw. Zmiany istniejącej geometrii zachowują jej ID i dotyczą wszystkich powiązanych wpisów DASIE.</p>';
     if (isset($_GET['drp03_msg'])) echo '<div class="notice notice-info"><p>' . esc_html(sanitize_text_field(wp_unslash($_GET['drp03_msg']))) . '</p></div>';
     echo '<h2>' . ($record ? 'Edytuj geometrię #' . (int)$record->id : 'Nowa geometria') . '</h2>';
-    if ($record && $links) echo '<p><strong>Uwaga:</strong> ta geometria jest powiązana z ' . $links . ' wpisami DASIE. Zmiana współrzędnych wpłynie na wszystkie te wpisy.</p>';
+    if ($record && $links) echo '<p><strong>Uwaga:</strong> ta geometria jest powiązana z ' . esc_html(drp036_with_entries($links)) . ' DASIE. Zmiana współrzędnych wpłynie na wszystkie te wpisy.</p>';
+    $related = $record ? drp036_related_entries((int)$record->id) : [];
+    if ($record) drp036_render_related($related);
     echo '<form id="drp033_form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
     wp_nonce_field('drp03_save_geometry', 'drp03_nonce');
     echo '<input type="hidden" name="action" value="drp03_save_geometry"><input type="hidden" name="geometry_id" value="' . ($record ? (int)$record->id : 0) . '">';
@@ -148,7 +161,7 @@ function drp03_admin_page() {
     if ($record) {
         echo '<hr><h2>Usuń geometrię</h2>';
         echo '<p>Usunięcie geometrii jest nieodwracalne. Wpisy DASIE pozostaną, ale utracą powiązanie z tym obiektem.</p>';
-        echo '<p>Powiązane wpisy DASIE: <strong>' . $links . '</strong>.</p>';
+        echo '<p>Powiązane wpisy DASIE: <strong>' . (int)$links . '</strong>.</p>';
         echo '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">';
         wp_nonce_field('drp035_delete_geometry_' . (int)$record->id, 'drp035_delete_nonce');
         echo '<input type="hidden" name="action" value="drp035_delete_geometry">';
@@ -165,12 +178,91 @@ function drp03_admin_page() {
             'currentId' => $record ? (int)$record->id : 0,
             'features' => $map_features,
             'editUrl' => admin_url('edit.php?post_type=drp_dasie&page=drp03-geometries&geometry_id='),
+            // DEC-086: pozostałe geometrie każdego powiązanego wpisu, do wyróżnienia po najechaniu na wiersz.
+            'related' => array_map(static fn($e) => ['id' => $e['id'], 'others' => $e['others']], $related),
+            'previewUrl' => rest_url('daroplan/v1/geometry-entry-preview/'),
+            'restNonce' => wp_create_nonce('wp_rest'),
         ];
         echo '<script type="application/json" id="drp033_config">' . wp_json_encode($config, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) . '</script>';
     }
-    echo '<h2>Ostatnie geometrie</h2><table class="widefat striped"><thead><tr><th>ID</th><th>Nazwa</th><th>Typ</th><th>Zmodyfikowano</th><th></th></tr></thead><tbody>';
-    foreach ($records as $r) echo '<tr><td>' . (int)$r->id . '</td><td>' . esc_html($r->title) . '</td><td>' . esc_html($r->geometry_type) . '</td><td>' . esc_html($r->updated_at) . '</td><td><a href="' . esc_url(add_query_arg(['page'=>'drp03-geometries','geometry_id'=>(int)$r->id], admin_url('edit.php?post_type=drp_dasie'))) . '">Edytuj</a></td></tr>';
+    echo '<h2>Ostatnie geometrie</h2><table class="widefat striped"><thead><tr><th>ID</th><th>Nazwa</th><th>Typ</th><th>Wpisy DASIE</th><th>Zmodyfikowano</th><th></th></tr></thead><tbody>';
+    foreach ($records as $r) echo '<tr><td>' . (int)$r->id . '</td><td>' . esc_html($r->title) . '</td><td>' . esc_html($r->geometry_type) . '</td><td>' . (int)$r->links . '</td><td>' . esc_html($r->updated_at) . '</td><td><a href="' . esc_url(add_query_arg(['page'=>'drp03-geometries','geometry_id'=>(int)$r->id], admin_url('edit.php?post_type=drp_dasie'))) . '">Edytuj</a></td></tr>';
     echo '</tbody></table></div>';
+}
+
+// DEC-086: wpisy DASIE powiązane z geometrią, z listą ich pozostałych geometrii.
+function drp036_related_entries($geometry_id) {
+    global $wpdb; [, $rel] = drp03_tables();
+    $rows = $wpdb->get_results($wpdb->prepare(
+        "SELECT p.ID, p.post_title, p.post_status FROM $rel r INNER JOIN {$wpdb->posts} p ON p.ID = r.dasie_id
+         WHERE r.geometry_id = %d ORDER BY p.ID DESC", $geometry_id));
+    if (!$rows) return [];
+    $ids = array_map(static fn($r) => (int)$r->ID, $rows);
+    update_meta_cache('post', $ids);
+    $placeholders = implode(',', array_fill(0, count($ids), '%d'));
+    $others = [];
+    $pairs = $wpdb->get_results($wpdb->prepare(
+        "SELECT dasie_id, geometry_id FROM $rel WHERE dasie_id IN ($placeholders) AND geometry_id <> %d",
+        array_merge($ids, [$geometry_id])));
+    foreach ((array)$pairs as $pair) $others[(int)$pair->dasie_id][] = (int)$pair->geometry_id;
+    $out = [];
+    foreach ($rows as $r) {
+        $id = (int)$r->ID;
+        $out[] = [
+            'id' => $id, 'title' => $r->post_title !== '' ? $r->post_title : '(bez tytułu)', 'status' => $r->post_status,
+            'platform' => (string)get_post_meta($id, '_drp_dasie_platform', true),
+            'published' => (string)get_post_meta($id, '_drp_dasie_published_at', true),
+            'url' => (string)get_post_meta($id, '_drp_dasie_url', true),
+            'others' => $others[$id] ?? [],
+        ];
+    }
+    return $out;
+}
+function drp036_render_related($related) {
+    echo '<h2>Powiązane wpisy DASIE</h2>';
+    if (!$related) { echo '<p>Ta geometria nie jest jeszcze powiązana z żadnym wpisem. Powiązania zmienia się w edytorze wpisu DASIE.</p>'; return; }
+    echo '<p class="description">Najedź na wiersz, aby zobaczyć na mapie pozostałe geometrie tego wpisu (pomarańczowe). „Podgląd” wczytuje opis i materiał. Powiązania zmienia się tylko w edytorze wpisu.</p>';
+    echo '<table class="widefat striped" id="drp036_related"><thead><tr><th>ID</th><th>Tytuł</th><th>Status</th><th>Platforma</th><th>Data publikacji</th><th>Inne geometrie</th><th></th></tr></thead><tbody>';
+    foreach ($related as $e) {
+        $edit = get_edit_post_link($e['id'], 'raw');
+        echo '<tr class="drp036-row" data-entry="' . (int)$e['id'] . '">';
+        echo '<td>' . (int)$e['id'] . '</td><td>' . esc_html($e['title']) . '</td><td>' . esc_html(drp036_status_label($e['status'])) . '</td>';
+        echo '<td>' . esc_html($e['platform'] ?: '—') . '</td><td>' . esc_html($e['published'] ?: '—') . '</td><td>' . count($e['others']) . '</td><td>';
+        echo '<button type="button" class="button-link drp036-toggle" aria-expanded="false" data-entry="' . (int)$e['id'] . '">Podgląd</button>';
+        if ($edit) echo ' · <a href="' . esc_url($edit) . '" target="_blank" rel="noopener">Otwórz wpis ↗</a>';
+        if ($e['url']) echo ' · <a href="' . esc_url($e['url']) . '" target="_blank" rel="noopener noreferrer">Źródło ↗</a>';
+        echo '</td></tr>';
+        echo '<tr class="drp036-detail" data-entry="' . (int)$e['id'] . '" hidden><td colspan="7"><div class="drp036-preview" aria-live="polite"></div></td></tr>';
+    }
+    echo '</tbody></table>';
+}
+// DEC-086: podgląd wpisu ładowany dopiero po rozwinięciu wiersza; tylko dla redaktorów.
+add_action('rest_api_init', function () {
+    register_rest_route('daroplan/v1', '/geometry-entry-preview/(?P<id>\d+)', [
+        'methods' => WP_REST_Server::READABLE,
+        'permission_callback' => function () { return current_user_can('edit_posts'); },
+        'callback' => 'drp036_entry_preview',
+    ]);
+});
+function drp036_entry_preview($request) {
+    $post = get_post(absint($request['id']));
+    if (!$post || $post->post_type !== 'drp_dasie') return new WP_Error('drp036_not_found', 'Nie znaleziono wpisu DASIE.', ['status' => 404]);
+    $url = (string)get_post_meta($post->ID, '_drp_dasie_url', true);
+    $embed = ''; $platform = '';
+    if ($url && function_exists('drp_dasie_parse_url')) {
+        $parsed = drp_dasie_parse_url($url);
+        if (!is_wp_error($parsed)) {
+            $platform = $parsed['platform']; $safe = esc_url($url);
+            if ($platform === 'youtube') $embed = '<iframe loading="lazy" title="Podgląd YouTube" src="https://www.youtube-nocookie.com/embed/' . esc_attr(rawurlencode($parsed['external_id'])) . '" style="width:100%;max-width:560px;aspect-ratio:16/9;border:0" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>';
+            elseif ($platform === 'x') $embed = '<blockquote class="twitter-tweet" data-dnt="true"><a href="' . $safe . '">Zobacz post w X</a></blockquote>';
+            elseif ($platform === 'instagram') $embed = '<blockquote class="instagram-media" data-instgrm-permalink="' . $safe . '" data-instgrm-version="14" style="max-width:540px;min-width:280px;width:100%"><a href="' . $safe . '" target="_blank" rel="noopener noreferrer">Zobacz post na Instagramie</a></blockquote>';
+        }
+    }
+    return rest_ensure_response([
+        'id' => (int)$post->ID, 'platform' => $platform,
+        'description_html' => wp_kses_post(apply_filters('the_content', $post->post_content)),
+        'embed_html' => $embed,
+    ]);
 }
 
 function drp033_js() {
@@ -242,6 +334,23 @@ function drp033_js() {
         });
       }
 
+      // DEC-086: trzeci kolor dla pozostałych geometrii wpisu wskazanego w tabeli.
+      const none=['in',['get','geometry_id'],['literal',[]]];
+      map.addLayer({id:'drp036-related-lines',type:'line',source:'drp034-existing',filter:['all',['==',['geometry-type'],'LineString'],none],paint:{'line-color':'#f59e0b','line-width':8,'line-opacity':0.95}});
+      map.addLayer({id:'drp036-related-points',type:'circle',source:'drp034-existing',filter:['all',['==',['geometry-type'],'Point'],none],paint:{'circle-radius':9,'circle-color':'#f59e0b','circle-stroke-color':'#ffffff','circle-stroke-width':2}});
+      const relatedBy=new Map((cfg.related||[]).map(e=>[String(e.id),e.others||[]]));
+      const highlight=ids=>{
+        const f=['in',['get','geometry_id'],['literal',ids]];
+        map.setFilter('drp036-related-lines',['all',['==',['geometry-type'],'LineString'],f]);
+        map.setFilter('drp036-related-points',['all',['==',['geometry-type'],'Point'],f]);
+      };
+      document.querySelectorAll('#drp036_related .drp036-row').forEach(row=>{
+        const ids=relatedBy.get(row.dataset.entry)||[];
+        row.addEventListener('mouseenter',()=>highlight(ids));
+        row.addEventListener('mouseleave',()=>highlight([]));
+        row.addEventListener('focusin',()=>highlight(ids));
+        row.addEventListener('focusout',()=>highlight([]));
+      });
       if(cfg.geometry)setGeometry(cfg.geometry);
       else {
         say('Kliknij niebieską geometrię, aby ją edytować, lub narysuj nową.');
@@ -280,6 +389,26 @@ function drp033_js() {
       dirty=false;
     });
     if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(loaded)map.resize();}).observe(el);
+    // DEC-086: rozwijany podgląd wpisu; opis i osadzenie dopiero na żądanie.
+    const loadScript=(src,ready)=>{if(document.querySelector('script[src="'+src+'"]')){ready();return}const s=document.createElement('script');s.src=src;s.async=true;s.onload=ready;document.body.appendChild(s);};
+    document.querySelectorAll('#drp036_related .drp036-toggle').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const detail=document.querySelector('#drp036_related .drp036-detail[data-entry="'+btn.dataset.entry+'"]');
+        if(!detail)return;
+        const open=detail.hidden;detail.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'Zwiń':'Podgląd';
+        const box=detail.querySelector('.drp036-preview');
+        if(!open||box.dataset.loaded)return;
+        box.dataset.loaded='1';box.textContent='Wczytywanie…';
+        fetch(cfg.previewUrl+encodeURIComponent(btn.dataset.entry),{credentials:'same-origin',headers:{'X-WP-Nonce':cfg.restNonce}})
+          .then(r=>r.ok?r.json():Promise.reject(r.status))
+          .then(d=>{
+            box.innerHTML=(d.description_html||'<p><em>Brak opisu.</em></p>')+(d.embed_html||'');
+            if(d.platform==='x')loadScript('https://platform.twitter.com/widgets.js',()=>{window.twttr&&twttr.widgets&&twttr.widgets.load(box);});
+            if(d.platform==='instagram')loadScript('https://www.instagram.com/embed.js',()=>{window.instgrm&&instgrm.Embeds&&instgrm.Embeds.process();});
+          })
+          .catch(()=>{box.dataset.loaded='';box.textContent='Nie udało się wczytać podglądu. Spróbuj ponownie.';});
+      });
+    });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
@@ -300,6 +429,7 @@ add_action('admin_post_drp03_save_geometry', function () {
     if ($id) $ok = $wpdb->update($geo, $data, ['id'=>$id]);
     else { $data['created_at'] = current_time('mysql', true); $ok = $wpdb->insert($geo, $data); $id = (int)$wpdb->insert_id; }
     if ($ok === false) wp_die('Błąd zapisu bazy danych.');
+    drp036_purge_cache();
     wp_safe_redirect(add_query_arg(['post_type'=>'drp_dasie','page'=>'drp03-geometries','geometry_id'=>$id,'drp03_msg'=>'Zapisano geometrię.'], admin_url('edit.php')));exit;
 });
 
@@ -326,6 +456,7 @@ add_action('admin_post_drp035_delete_geometry', function () {
         wp_die('Błąd usuwania. Nie zapisano zmian.');
     }
     if ($wpdb->query('COMMIT') === false) wp_die('Nie udało się potwierdzić usunięcia w bazie danych.');
+    drp036_purge_cache();
     wp_safe_redirect(add_query_arg([
         'post_type' => 'drp_dasie', 'page' => 'drp03-geometries',
         'drp03_msg' => 'Usunięto geometrię #' . $id . ' oraz ' . (int)$removed_links . ' powiązań. Wpisy DASIE pozostały bez zmian.'
@@ -344,7 +475,8 @@ function drp03_links_box($post) {
     echo '<p>Wybierz jedną lub wiele geometrii. Ten sam punkt lub linia mogą być przypisane do różnych wpisów DASIE.</p>';
     echo '<select name="drp03_geometry_ids[]" multiple size="9" style="width:100%;max-width:650px">';
     foreach ($items as $item) echo '<option value="' . (int)$item->id . '" ' . selected(in_array((int)$item->id, $selected, true), true, false) . '>#' . (int)$item->id . ' — ' . esc_html($item->title ?: '(bez nazwy)') . ' [' . esc_html($item->geometry_type) . ']</option>';
-    echo '</select><p class="description">Mac: ⌘ + kliknięcie wybiera wiele pozycji. Brak zaznaczenia usuwa powiązania przy zapisie.</p>';
+    echo '</select><input type="hidden" name="drp03_geometry_scope" value="' . esc_attr(implode(',', array_map(static fn($i) => (int)$i->id, $items))) . '">';
+    echo '<p class="description">Mac: ⌘ + kliknięcie wybiera wiele pozycji. Brak zaznaczenia usuwa powiązania przy zapisie.</p>';
     echo '<p><a href="' . esc_url(admin_url('edit.php?post_type=drp_dasie&page=drp03-geometries')) . '" target="_blank" rel="noopener">Dodaj lub edytuj geometrię (nowa karta)</a></p>';
 }
 add_action('save_post_drp_dasie', function ($post_id) {
@@ -353,11 +485,26 @@ add_action('save_post_drp_dasie', function ($post_id) {
     if (!current_user_can('edit_post', $post_id)) return;
     global $wpdb; [$geo,$rel] = drp03_tables();
     $ids = isset($_POST['drp03_geometry_ids']) && is_array($_POST['drp03_geometry_ids']) ? array_unique(array_filter(array_map('absint', wp_unslash($_POST['drp03_geometry_ids'])))) : [];
-    $wpdb->delete($rel, ['dasie_id'=>$post_id], ['%d']);
-    foreach ($ids as $id) {
-        $exists = $wpdb->get_var($wpdb->prepare("SELECT id FROM $geo WHERE id=%d", $id));
-        if ($exists) $wpdb->insert($rel, ['dasie_id'=>$post_id, 'geometry_id'=>$id], ['%d','%d']);
+    // 0.3.6 (audyt B12): zmieniamy tylko różnicę, w transakcji. Geometrii, których nie było w formularzu
+    // (lista ma limit), nie odłączamy. Formularz bez pola zakresu (starsza wersja) = zachowanie jak dotąd.
+    $scope = null;
+    if (isset($_POST['drp03_geometry_scope'])) {
+        $scope = array_filter(array_map('absint', explode(',', sanitize_text_field(wp_unslash($_POST['drp03_geometry_scope'])))));
     }
+    $current = array_map('intval', $wpdb->get_col($wpdb->prepare("SELECT geometry_id FROM $rel WHERE dasie_id=%d", $post_id)));
+    $remove = array_diff($current, $ids);
+    if ($scope !== null) $remove = array_intersect($remove, $scope);
+    $add = array_diff($ids, $current);
+    if (!$remove && !$add) return;
+    $wpdb->query('START TRANSACTION');
+    foreach ($remove as $id) {
+        if ($wpdb->delete($rel, ['dasie_id'=>$post_id, 'geometry_id'=>(int)$id], ['%d','%d']) === false) { $wpdb->query('ROLLBACK'); return; }
+    }
+    foreach ($add as $id) {
+        $exists = $wpdb->get_var($wpdb->prepare("SELECT id FROM $geo WHERE id=%d", $id));
+        if ($exists && $wpdb->insert($rel, ['dasie_id'=>$post_id, 'geometry_id'=>(int)$id], ['%d','%d']) === false) { $wpdb->query('ROLLBACK'); return; }
+    }
+    $wpdb->query('COMMIT');
 }, 20);
 
 add_action('before_delete_post', function ($post_id, $post) {

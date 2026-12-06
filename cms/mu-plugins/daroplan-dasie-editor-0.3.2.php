@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: DaRoPlan DASIE Map Editor
- * Description: CMS 0.3.3 — mapa wyłącznie do przypisywania istniejących geometrii; wymaga Geometries 0.3.
- * Version: 0.3.3
+ * Description: CMS 0.3.4 — mapa wyłącznie do przypisywania istniejących geometrii; wymaga Geometries 0.3.6.
+ * Version: 0.3.4
  */
 if (!defined('ABSPATH')) exit;
 
@@ -15,7 +15,7 @@ add_action('admin_enqueue_scripts', function ($hook) {
 
     wp_enqueue_style('drp032-mapbox', 'https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.css', [], '3.9.4');
     wp_enqueue_script('drp032-mapbox', 'https://api.mapbox.com/mapbox-gl-js/v3.9.4/mapbox-gl.js', [], '3.9.4', true);
-    wp_register_script('drp032-editor', false, ['drp032-mapbox'], '0.3.3', true);
+    wp_register_script('drp032-editor', false, ['drp032-mapbox'], '0.3.4', true);
     wp_enqueue_script('drp032-editor');
     wp_add_inline_script('drp032-editor', drp032_js());
     wp_add_inline_style('drp032-mapbox', '
@@ -63,7 +63,9 @@ function drp032_render($post) {
     foreach ($items as $item) {
         echo '<option value="'.(int)$item->id.'" '.selected(in_array((int)$item->id,$selected,true),true,false).'>#'.(int)$item->id.' — '.esc_html($item->title ?: '(bez nazwy)').' ['.esc_html($item->geometry_type).']</option>';
     }
-    echo '</select><p class="description">Zaznaczone pozycje odpowiadają obiektom wyróżnionym na mapie. Zapisz wpis DASIE, aby utrwalić zmiany powiązań. Po dodaniu nowej geometrii w drugiej karcie odśwież ten formularz przed przypisaniem (najpierw zapisz ewentualne zmiany wpisu).</p>';
+    // 0.3.4 (audyt B12): które geometrie były w formularzu; zapis nie odłącza pozostałych.
+    echo '</select><input type="hidden" name="drp03_geometry_scope" value="' . esc_attr(implode(',', array_map(static fn($i) => (int)$i->id, $items))) . '">';
+    echo '<p class="description">Zaznaczone pozycje odpowiadają obiektom wyróżnionym na mapie. Zapisz wpis DASIE, aby utrwalić zmiany powiązań. Po dodaniu nowej geometrii w drugiej karcie odśwież ten formularz przed przypisaniem (najpierw zapisz ewentualne zmiany wpisu).</p>';
     $config = ['token'=>$token, 'features'=>$features];
     echo '<script type="application/json" id="drp032_config">'.wp_json_encode($config, JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT).'</script>';
 }
