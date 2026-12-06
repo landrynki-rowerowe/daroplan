@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaRoPlan CMS Core
  * Description: Natywne typy treści, sceny i archiwum DASIE DaRoPlanu.
- * Version: 0.2.0
+ * Version: 0.2.1
  */
 if (!defined('ABSPATH')) { exit; }
 
@@ -50,10 +50,14 @@ add_action('init', function () {
         'partycypacja-spoleczna' => 'Partycypacja społeczna',
     ];
     // Tylko brakujące kategorie; nie nadpisujemy późniejszych zmian redaktora.
-    foreach ($categories as $slug => $name) {
-        if (!term_exists($slug, 'drp_dasie_category')) {
-            wp_insert_term($name, 'drp_dasie_category', ['slug' => $slug]);
+    // 0.2.1 (audyt C25): raz, w panelu administratora, zamiast 7 zapytań przy każdym żądaniu.
+    if (is_admin() && get_option('drp_dasie_terms_version') !== '1') {
+        foreach ($categories as $slug => $name) {
+            if (!term_exists($slug, 'drp_dasie_category')) {
+                wp_insert_term($name, 'drp_dasie_category', ['slug' => $slug]);
+            }
         }
+        update_option('drp_dasie_terms_version', '1', false);
     }
     register_post_meta('drp_scene', 'drp_story_id', [
         'type' => 'integer', 'single' => true, 'default' => 0, 'show_in_rest' => true,
@@ -71,7 +75,38 @@ add_action('init', function () {
     ]);
 });
 
+// 0.2.1 (audyt B15): lista kont WordPressa tylko dla zalogowanych (edytor blokowy jej potrzebuje).
+add_filter('rest_endpoints', function ($endpoints) {
+    if (is_user_logged_in()) { return $endpoints; }
+    foreach (array_keys($endpoints) as $route) {
+        if (strpos($route, '/wp/v2/users') === 0) { unset($endpoints[$route]); }
+    }
+    return $endpoints;
+});
+
 add_action('rest_api_init', function () {
+    // 0.2.1 (audyt B13): sprawdzenie adresu i duplikatu w trakcie edycji, tylko dla redaktorów.
+    register_rest_route('daroplan/v1', '/dasie-lookup', [
+        'methods' => WP_REST_Server::READABLE,
+        'permission_callback' => function () { return current_user_can('edit_posts'); },
+        'args' => [
+            'url' => ['required' => true, 'type' => 'string'],
+            'exclude' => ['default' => 0, 'sanitize_callback' => 'absint'],
+        ],
+        'callback' => function ($request) {
+            $parsed = drp_dasie_parse_url((string) $request['url']);
+            if (is_wp_error($parsed)) {
+                return rest_ensure_response(['valid' => false, 'message' => $parsed->get_error_message()]);
+            }
+            $duplicate = drp_dasie_duplicate($parsed['platform'], $parsed['external_id'], absint($request['exclude']));
+            return rest_ensure_response([
+                'valid' => true, 'platform' => $parsed['platform'], 'external_id' => $parsed['external_id'],
+                'duplicate_id' => $duplicate ?: null,
+                'duplicate_title' => $duplicate ? get_the_title($duplicate) : null,
+                'duplicate_edit_url' => $duplicate ? get_edit_post_link($duplicate, 'raw') : null,
+            ]);
+        },
+    ]);
     register_rest_route('daroplan/v1', '/stories', [
         'methods' => WP_REST_Server::READABLE,
         'permission_callback' => '__return_true',
@@ -189,6 +224,9 @@ function drp_dasie_duplicate($platform, $external_id, $exclude_id) {
 // Walidacja przed zapisem formularza klasycznego (również gdy używany jest Gutenberg).
 add_filter('wp_insert_post_data', function ($data, $postarr) {
     if (($data['post_type'] ?? '') !== 'drp_dasie' || !is_admin() || !isset($_POST['drp_dasie_nonce'])) { return $data; }
+    // Edytor blokowy zapisuje metaboxy osobnym żądaniem w tle: strony błędu nikt by nie zobaczył (audyt B13).
+    // Tam błędne lub zdublowane adresy odrzuca save_post, a redaktora ostrzega skrypt w edytorze.
+    if (isset($_GET['meta-box-loader'])) { return $data; }
     if (!wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['drp_dasie_nonce'])), 'drp_dasie_save')) { return $data; }
     $url = isset($_POST['drp_dasie_url']) ? esc_url_raw(wp_unslash($_POST['drp_dasie_url'])) : '';
     if (!$url) { return $data; } // Szkice bez URL są dozwolone.
@@ -216,6 +254,8 @@ add_action('save_post_drp_dasie', function ($post_id, $post, $update) {
     } else {
         $parsed = drp_dasie_parse_url($url);
         if (is_wp_error($parsed)) { return; }
+        // Duplikat: nie zapisujemy adresu (audyt B13); w edytorze blokowym zapis blokuje skrypt niżej.
+        if (drp_dasie_duplicate($parsed['platform'], $parsed['external_id'], $post_id)) { return; }
         update_post_meta($post_id, '_drp_dasie_url', $parsed['url']);
         update_post_meta($post_id, '_drp_dasie_platform', $parsed['platform']);
         update_post_meta($post_id, '_drp_dasie_external_id', $parsed['external_id']);
@@ -240,6 +280,44 @@ function drp_dasie_admin_js() {
       const idEl = document.getElementById('drp_dasie_id_view');
       const dateEl = document.getElementById('drp_dasie_published_at');
       let lastAutoDate = '';
+      // 0.2.1 (audyt B13): adres sprawdzany w CMS w trakcie wpisywania; duplikat blokuje zapis.
+      const lookupUrl = <?php echo wp_json_encode(rest_url('daroplan/v1/dasie-lookup')); ?>;
+      const restNonce = <?php echo wp_json_encode(wp_create_nonce('wp_rest')); ?>;
+      const postId = <?php echo (int) get_the_ID(); ?>;
+      const note = document.createElement('p');
+      note.id = 'drp_dasie_lookup_note'; note.setAttribute('role', 'status'); note.style.margin = '4px 0 0';
+      input.insertAdjacentElement('afterend', note);
+      // Edytor klasyczny nie ma magazynów edytora blokowego: wtedy tylko komunikat pod polem.
+      const store = name => { try { return (window.wp && wp.data && wp.data.dispatch) ? (wp.data.dispatch(name) || null) : null; } catch (e) { return null; } };
+      const editor = store('core/editor'), notices = store('core/notices');
+      let locked = false, timer = 0, seq = 0;
+      function lock(on, message) {
+        if (editor && editor.lockPostSaving && on !== locked) { on ? editor.lockPostSaving('drp-dasie-url') : editor.unlockPostSaving('drp-dasie-url'); }
+        locked = on;
+        if (notices && notices.removeNotice) { notices.removeNotice('drp-dasie-url'); if (on) notices.createErrorNotice(message, {id: 'drp-dasie-url', isDismissible: false}); }
+      }
+      function show(text, isError, link) {
+        note.textContent = text; note.style.color = isError ? '#b32d2e' : '#2f6b2f';
+        if (link) { const a = document.createElement('a'); a.href = link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = ' Otwórz istniejący wpis ↗'; note.appendChild(a); }
+      }
+      function lookup() {
+        const value = input.value.trim(), current = ++seq;
+        if (!value) { show('', false); lock(false); return; }
+        fetch(lookupUrl + '?url=' + encodeURIComponent(value) + '&exclude=' + postId, {credentials: 'same-origin', headers: {'X-WP-Nonce': restNonce}})
+          .then(r => r.ok ? r.json() : Promise.reject(r.status))
+          .then(d => {
+            if (current !== seq) return;
+            if (!d.valid) { show(d.message, true); lock(true, 'DASIE: ' + d.message + ' Wpis nie zostanie zapisany.'); return; }
+            if (d.duplicate_id) {
+              const msg = 'Ten materiał jest już w DASIE: wpis #' + d.duplicate_id + (d.duplicate_title ? ' „' + d.duplicate_title + '”' : '') + '.';
+              show(msg, true, d.duplicate_edit_url); lock(true, msg + ' Zapis zablokowany — zmień adres albo edytuj istniejący wpis.'); return;
+            }
+            show('Adres rozpoznany, nie ma go jeszcze w DASIE.', false); lock(false);
+          })
+          .catch(() => { if (current === seq) { show('Nie udało się sprawdzić adresu (sprawdzi go zapis).', false); lock(false); } });
+      }
+      input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(lookup, 450); });
+      if (input.value.trim()) lookup();
       function update() {
         let platform = '', id = '';
         try {
