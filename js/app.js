@@ -327,7 +327,8 @@ async function loadDasieCms(){
 function restoreThematicLayers(){
  // getStyle() serializuje styl i rzuca wyjątek, zanim Mapbox zakończy ładowanie.
  // Event style.load ponownie wywoła odtworzenie warstw po inicjalizacji stylu.
- if(!sourcesReady||!map||!map.getStyle())return;
+ if(!sourcesReady||!map)return;
+ try{if(!map.getStyle())return}catch{return}
  try{
    hideStyleThemes();
    createLayers();
