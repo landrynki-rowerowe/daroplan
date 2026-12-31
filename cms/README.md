@@ -31,7 +31,7 @@ Poniższe pliki zostały skopiowane 1:1 z katalogu `wp-content/mu-plugins` CMS `
 
 | Plik | Moduł | Wersja wewnętrzna |
 |---|---|---|
-| `daroplan-cms.php` | CMS Core: typy treści `drp_story`, `drp_scene`, `drp_dasie`, endpoint `/stories` | 0.2.0 |
+| `daroplan-cms.php` | CMS Core: typy treści `drp_story`, `drp_scene`, `drp_dasie` (endpoint `/stories` usunięty w 0.2.2) | 0.2.0 |
 | `daroplan-geometries-0.3.5.php` | Geometrie i relacje (własne tabele), ustawienia mapy | 0.3.5 |
 | `daroplan-dasie-api-0.1.php` | Endpoint `/dasie` (GeoJSON) | 0.1.0 |
 | `daroplan-dasie-editor-0.3.2.php` | Edytor mapowy DASIE | 0.3.3 |
