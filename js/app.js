@@ -1047,7 +1047,7 @@ function renderControls(){
  if(mode!=='wiecej'){const label=textNode('h3','Dodatkowe nakładki');box.append(label);for(const id of addonLayers){const group=layerGroups.find(layer=>layer.id===id);if(group)box.append(row(id,group.title))}}
  if(mode==='historia'){
   if(dasieCmsError)box.append(textNode('p','DASIE CMS niedostępny: '+dasieCmsError,'note'));
-  const narratives=textNode('button','Opowieści','dp-landrynki-open');narratives.type='button';narratives.onclick=()=>window.DPNarratives?.start();box.prepend(narratives);
+  if(cfg.opowiesci||new URLSearchParams(location.search).get('opowiesci')==='1'){const narratives=textNode('button','Opowieści','dp-landrynki-open');narratives.type='button';narratives.onclick=()=>window.DPNarratives?.start();box.prepend(narratives);}
   const button=textNode('button','🍬 Landrynki Rowerowe','dp-landrynki-open');button.type='button';button.onclick=openLandrynki;box.prepend(button);
   if(landrynkiOverlayActive)box.append(textNode('p','Warstwa DASIE jest ukryta podczas korzystania z Landrynek.','note'));
  }
