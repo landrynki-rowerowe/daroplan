@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaRoPlan — Opowieści i Sceny
  * Description: Etap 1 — organizacja Scen, parametry kamery, zasoby DASIE i odrębne API /narratives.
- * Version: 0.1.3
+ * Version: 0.1.4
  */
 if (!defined('ABSPATH')) exit;
 
@@ -110,18 +110,19 @@ function drps01_scene_box($post) {
       var limits={lon:[-180,180,"Długość geograficzna"],lat:[-85,85,"Szerokość geograficzna"],zoom:[0,22,"Zoom"],bearing:[-360,360,"Obrót"],pitch:[0,85,"Pochylenie"]};
       var note=document.getElementById("drps01_camera_note"),locked=false;
       function store(n){try{return (window.wp&&wp.data&&wp.data.dispatch)?(wp.data.dispatch(n)||null):null}catch(e){return null}}
-      var editor=store("core/editor"),notices=store("core/notices");
+      // 0.1.4: magazyny edytora pobierane przy każdej kontroli; w chwili rysowania ramki wp.data jeszcze nie istnieje.
       function check(){
+        var editor=store("core/editor"),notices=store("core/notices");
         var bad=[];
         Object.keys(limits).forEach(function(k){var el=document.querySelector("[name=drps01_"+k+"]");if(!el)return;var v=el.value.trim(),n=Number(v),ok=v!==""&&isFinite(n)&&n>=limits[k][0]&&n<=limits[k][1];el.style.outline=ok?"":"2px solid #b32d2e";if(!ok)bad.push(limits[k][2]+" ("+limits[k][0]+"…"+limits[k][1]+")");});
         var msg=bad.length?"Popraw kamerę Sceny: "+bad.join(", ")+". Do tego czasu zapis jest zablokowany.":"";
         note.textContent=msg;
-        if(editor&&editor.lockPostSaving&&(!!msg)!==locked){msg?editor.lockPostSaving("drps01-camera"):editor.unlockPostSaving("drps01-camera");}
-        locked=!!msg;
+        if(editor&&editor.lockPostSaving&&(!!msg)!==locked){msg?editor.lockPostSaving("drps01-camera"):editor.unlockPostSaving("drps01-camera");locked=!!msg;}
         if(notices&&notices.removeNotice){notices.removeNotice("drps01-camera");if(msg)notices.createErrorNotice(msg,{id:"drps01-camera",isDismissible:false});}
       }
       document.addEventListener("input",function(e){if(e.target&&e.target.name&&e.target.name.indexOf("drps01_")===0)check();});
       check();
+      window.addEventListener("load",check);
     })();</script>';
 }
 function drps01_dasie_box($post) {
