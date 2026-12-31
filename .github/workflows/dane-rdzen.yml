@@ -1,0 +1,138 @@
+name: Dane mapy - wspólny rdzeń
+
+# Wspolna czesc aktualizacji danych (DEC-102 D2, PLAN-WYDANIA-2.0 sekcja 5).
+# Nie ma wlasnego przycisku: wywoluja go "Aktualizuj ... PROD".
+# Workflowy DEV przejda na niego po kilku dobrych nocach na produkcji.
+
+on:
+  workflow_call:
+    inputs:
+      zestaw:
+        description: velom albo przejazdy
+        type: string
+        required: true
+      cel:
+        description: prod (/mapa/data) albo dev (/mapa-dev/data)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  aktualizacja:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # PROD ma wspolna kolejke z publikacja i przywracaniem mapy.
+    concurrency:
+      group: ${{ inputs.cel == 'prod' && 'daroplan-mapa' || format('daroplan-dane-{0}-{1}', inputs.cel, inputs.zestaw) }}
+      cancel-in-progress: false
+    env:
+      ZESTAW: ${{ inputs.zestaw }}
+      SRODOWISKO: ${{ inputs.cel }}
+
+    steps:
+      - name: Pobierz kod
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Ustaw Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Ustal pliki i katalog
+        run: |
+          set -euo pipefail
+          case "$ZESTAW" in
+            velom) PLIKI="velomalopolska.geojson velo-objazdy.geojson" ;;
+            przejazdy) PLIKI="przejazdy-zdmk.geojson propozycje-spoleczne.geojson" ;;
+            *) echo "::error::Nieznany zestaw: $ZESTAW"; exit 1 ;;
+          esac
+          case "$SRODOWISKO" in
+            prod) CEL=mapa ;;
+            dev) CEL=mapa-dev ;;
+            *) echo "::error::Nieznany cel: $SRODOWISKO"; exit 1 ;;
+          esac
+          echo "PLIKI=$PLIKI" >> "$GITHUB_ENV"
+          echo "CEL=$CEL" >> "$GITHUB_ENV"
+          # Stare migawki z repozytorium nie moga udawac swiezych danych.
+          rm -f data/*.geojson
+
+      - name: Pobierz dane ze zrodla
+        run: |
+          set -euo pipefail
+          case "$ZESTAW" in
+            velom)
+              python3 scripts/update_velo.py
+              python3 scripts/dane/pobierz_objazdy.py
+              ;;
+            przejazdy)
+              python3 scripts/dane/pobierz_przejazdy.py
+              ;;
+          esac
+
+      - name: Zweryfikuj dane
+        run: python3 "scripts/dane/sprawdz_$ZESTAW.py"
+
+      - name: Polacz z dhostingiem
+        uses: ./.github/actions/ssh-dhosting
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          user: ${{ secrets.SSH_USER }}
+          fingerprint: ${{ secrets.SSH_FINGERPRINT }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Wyslij jako .new i podmien
+        run: |
+          set -euo pipefail
+          KATALOG="rowerowy.otwartyplan.org/public_html/$CEL"
+          ssh dhosting "test -s $KATALOG/index.html && test ! -L $KATALOG && mkdir -p $KATALOG/data && test ! -L $KATALOG/data"
+          for f in $PLIKI; do
+            scp "data/$f" "dhosting:$KATALOG/data/$f.new"
+          done
+          ssh dhosting "sh -s -- $CEL $PLIKI" < scripts/dane/podmien.sh
+
+      - name: Sprawdz pliki przez HTTP
+        run: |
+          set -euo pipefail
+          for f in $PLIKI; do
+            curl -fsS --retry 3 --retry-all-errors --max-time 30 --compressed \
+              "https://rowerowy.otwartyplan.org/$CEL/data/$f?kontrola=$GITHUB_RUN_ID" | cmp - "data/$f"
+            echo "OK na stronie: $f"
+          done
+
+      - name: Zglos awarie albo zamknij zgloszenie
+        if: always()
+        uses: actions/github-script@v8
+        env:
+          WYNIK: ${{ job.status }}
+        with:
+          script: |
+            const nazwa = { velom: 'VeloM', przejazdy: 'Przejazdy' }[process.env.ZESTAW] || process.env.ZESTAW;
+            const cel = process.env.SRODOWISKO.toUpperCase();
+            const title = `[${nazwa}] automatyczna aktualizacja ${cel} nie działa`;
+            const { owner, repo } = context.repo;
+            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const wynik = process.env.WYNIK;
+            if (wynik === 'cancelled') return;
+            const issues = await github.rest.issues.listForRepo({ owner, repo, state: 'open', per_page: 100 });
+            const existing = issues.data.find(i => i.title === title && !i.pull_request);
+            if (wynik === 'success') {
+              if (!existing) return;
+              await github.rest.issues.createComment({ owner, repo, issue_number: existing.number,
+                body: `Automatyczna aktualizacja znów działa.\n\nRun: ${run}` });
+              await github.rest.issues.update({ owner, repo, issue_number: existing.number, state: 'closed' });
+              return;
+            }
+            const body = `Nie powiodła się automatyczna aktualizacja danych (${nazwa}, ${cel}).\n\nRun: ${run}\n` +
+              `Czas UTC: ${new Date().toISOString()}\n\nPoprzednia poprawna wersja danych powinna pozostać na stronie.`;
+            if (existing) await github.rest.issues.createComment({ owner, repo, issue_number: existing.number, body });
+            else await github.rest.issues.create({ owner, repo, title, body });
+
+      - name: Usun klucz z maszyny
+        if: always()
+        run: rm -f ~/.ssh/daroplan_key
