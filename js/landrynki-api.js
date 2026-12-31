@@ -7,6 +7,8 @@
  const API='api/landrynki.php';
  const isRecord=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
  const asText=x=>typeof x==='string'?x:'';
+ // Tytuły i zajawki z WordPressa mają encje HTML (np. &#8211;): zamiana na znaki (audyt C32).
+ const plainText=x=>asText(x)&&(new DOMParser().parseFromString(x,'text/html').body.textContent||'').trim();
  function imageURL(value){
   if(!value)return '';
   try{
@@ -18,9 +20,9 @@
   if(!isRecord(x)||!Number.isSafeInteger(Number(x.id))||Number(x.id)<=0) return null;
   return Object.freeze({
    id:Number(x.id),
-   title:asText(x.title),
+   title:plainText(x.title),
    routeCount:Number.isInteger(x.route_count)&&x.route_count>=0?x.route_count:0,
-   excerpt:asText(x.excerpt),
+   excerpt:plainText(x.excerpt),
    featuredImageUrl:imageURL(x.featured_image_url),
    // Prostokąt tras z listy (CMS 0.5.2, audyt B8); starsze API go nie ma.
    bbox:Array.isArray(x.bbox)&&x.bbox.length===4&&x.bbox.every(Number.isFinite)&&Math.abs(x.bbox[0])<=180&&Math.abs(x.bbox[2])<=180&&Math.abs(x.bbox[1])<=90&&Math.abs(x.bbox[3])<=90?Object.freeze(x.bbox.slice()):null
@@ -49,7 +51,7 @@
    const youtubeId=/^[a-zA-Z0-9_-]{11}$/.test(route.youtube_id||'')?route.youtube_id:'';
    return {id:route.id,name:asText(route.name)||route.id,color,coordinates,youtubeId,description:asText(route.description)};
   }).filter(Boolean);
-  return {id:key,title:asText(data.title),descriptionHtml:asText(data.description_html),excerpt:asText(data.excerpt),featuredImageUrl:imageURL(data.featured_image_url),routes};
+  return {id:key,title:plainText(data.title),descriptionHtml:asText(data.description_html),excerpt:plainText(data.excerpt),featuredImageUrl:imageURL(data.featured_image_url),routes};
  }
  // Odmiana: 1 przejazd, 2–4 przejazdy (bez 12–14), pozostałe przejazdów.
  function routeLabel(n){

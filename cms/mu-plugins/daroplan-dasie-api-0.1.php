@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaRoPlan — DASIE REST GeoJSON
  * Description: Publiczny, tylko do odczytu endpoint GeoJSON opublikowanych wpisów DASIE.
- * Version: 0.1.0
+ * Version: 0.1.1
  */
 if (!defined('ABSPATH')) exit;
 
@@ -55,7 +55,12 @@ function drp_dasie_geojson_endpoint($request) {
         $terms = get_the_terms($post_id, 'drp_dasie_category');
         $categories = [];
         if (is_array($terms)) foreach ($terms as $term) $categories[] = ['id' => (int)$term->term_id, 'slug' => $term->slug, 'name' => $term->name];
-        foreach ($geometries_by_post[$post_id] ?? [] as $row) {
+        if (empty($geometries_by_post[$post_id])) continue;
+        // 0.1.1 (audyt C32): zwykły tekst bez encji HTML; mapa wstawia tytuł jako tekst.
+        $name = html_entity_decode(get_the_title($post), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        // 0.1.1 (audyt C30): treść liczona raz na wpis, nie dla każdej jego geometrii.
+        $description_html = apply_filters('the_content', $post->post_content);
+        foreach ($geometries_by_post[$post_id] as $row) {
             $geometry = json_decode($row->geometry_json, true);
             if (!is_array($geometry) || !in_array($geometry['type'] ?? '', ['Point', 'LineString'], true) || !isset($geometry['coordinates']) || !is_array($geometry['coordinates'])) continue;
             // Walidacja podstawowa, by nie wysłać błędnych współrzędnych do Mapbox.
@@ -73,14 +78,14 @@ function drp_dasie_geojson_endpoint($request) {
                 'geometry' => $geometry,
                 'properties' => [
                     'dasie_id' => $post_id, 'geometry_id' => $geometry_id,
-                    'name' => get_the_title($post), 'geometry_title' => (string)$row->geometry_title,
+                    'name' => $name, 'geometry_title' => (string)$row->geometry_title,
                     'tweet_id' => $platform === 'x' ? $external_id : null,
                     'tweet_url' => $platform === 'x' ? $source_url : null,
                     'tweet_published_date' => $platform === 'x' ? ($published ?: null) : null,
                     'platform' => $platform ?: null, 'external_id' => $external_id ?: null,
                     'source_url' => $source_url ?: null,
                     'published_date' => $published ?: null, 'event_date' => $event_date ?: null,
-                    'description_html' => apply_filters('the_content', $post->post_content),
+                    'description_html' => $description_html,
                     'categories' => $categories,
                 ],
             ];

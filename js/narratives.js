@@ -69,7 +69,7 @@ function scene(i){
  const count=el('span',(index+1)+' / '+scenes.length,'dp-narrative-scene-count');count.setAttribute('aria-live','polite');
  const next=button('Dalej ›',()=>scene(index+1));next.disabled=index===scenes.length-1;next.dataset.focusKey='next';
  nav.append(prev,count,next);root.append(nav);
- root.append(el('h3',s.title||'Scena'));
+ root.append(el('h3',plain(s.title)||'Scena'));
  root.append(safeContent(s.content_html));
  const resources=host.materials?.(s.map?.resources?.dasie_ids||[]);
  if(resources){root.append(resources.node);resources.activate()}

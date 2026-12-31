@@ -2,7 +2,7 @@
 /**
  * Plugin Name: DaRoPlan CMS Core
  * Description: Natywne typy treści, sceny i archiwum DASIE DaRoPlanu.
- * Version: 0.2.1
+ * Version: 0.2.2
  */
 if (!defined('ABSPATH')) { exit; }
 
@@ -107,37 +107,7 @@ add_action('rest_api_init', function () {
             ]);
         },
     ]);
-    register_rest_route('daroplan/v1', '/stories', [
-        'methods' => WP_REST_Server::READABLE,
-        'permission_callback' => '__return_true',
-        'callback' => function () {
-            $posts = get_posts(['post_type' => 'drp_story', 'post_status' => 'publish', 'numberposts' => 100, 'orderby' => 'date', 'order' => 'DESC']);
-            return rest_ensure_response(array_map(function ($p) {
-                return ['id' => $p->ID, 'title' => get_the_title($p), 'excerpt' => get_the_excerpt($p), 'modified' => get_post_modified_time('c', true, $p)];
-            }, $posts));
-        },
-    ]);
-    register_rest_route('daroplan/v1', '/stories/(?P<id>\d+)', [
-        'methods' => WP_REST_Server::READABLE,
-        'permission_callback' => '__return_true',
-        'callback' => function ($request) {
-            $story = get_post(absint($request['id']));
-            if (!$story || $story->post_type !== 'drp_story' || $story->post_status !== 'publish') {
-                return new WP_Error('drp_not_found', 'Nie znaleziono opublikowanej opowieści.', ['status' => 404]);
-            }
-            $scenes = get_posts(['post_type' => 'drp_scene', 'post_status' => 'publish', 'numberposts' => 100,
-                'meta_key' => 'drp_story_id', 'meta_value' => $story->ID, 'orderby' => 'menu_order', 'order' => 'ASC']);
-            return rest_ensure_response([
-                'id' => $story->ID, 'title' => get_the_title($story),
-                'scenes' => array_map(function ($scene) {
-                    $raw = get_post_meta($scene->ID, 'drp_map_config', true);
-                    return ['id' => $scene->ID, 'title' => get_the_title($scene),
-                        'content_html' => apply_filters('the_content', $scene->post_content),
-                        'map' => json_decode($raw ?: '{}', true) ?: new stdClass()];
-                }, $scenes),
-            ]);
-        },
-    ]);
+    // 0.2.2 (audyt C26): publiczne /stories i /stories/{id} usunięte; Opowieści podaje /narratives, Landrynki /landrynki.
 });
 
 
