@@ -651,8 +651,10 @@ const welcomeSlides=[
  {title:'Audyty rowerowe ZTP',body:'Zobacz otwarte i zamknięte audyty projektów rowerowych. Zielone punkty oznaczają audyty otwarte.',mode:'wiecej',action:'Zobacz audyty'}
 ];
 let welcomeIndex=0, welcomeTimer=null;
-const entryIsShared=(()=>{const q=new URLSearchParams(location.search);return ['m','l','b'].some(k=>q.has(k)) || Boolean(location.hash && location.hash!=='#');})();
+const entryIsShared=(()=>{const q=new URLSearchParams(location.search);return ['m','l','b','landrynki'].some(k=>q.has(k)) || Boolean(location.hash && location.hash!=='#');})();
 function isSharedEntry(){return entryIsShared;}
+// Stały adres Landrynek: ?landrynki=1 (z m=historia albo bez m). Używa go przekierowanie /landrynki/.
+const entryOpensLandrynki=(()=>{const q=new URLSearchParams(location.search);return q.has('landrynki')&&(!q.has('m')||q.get('m')==='historia');})();
 function showWelcome(index=0){
  welcomeIndex=(index+welcomeSlides.length)%welcomeSlides.length;
  const slide=welcomeSlides[welcomeIndex];
@@ -932,6 +934,11 @@ function restoreSharedView(){
  const params=new URLSearchParams(location.search);
  const incomingMode=params.get('m');
  if(incomingMode&&Object.hasOwn(moduleLayerIds,incomingMode))mode=incomingMode;
+ if(entryOpensLandrynki){
+  mode='historia';
+  // Krótki adres bez listy warstw: domyślny zestaw STORY, jak po kliknięciu w menu.
+  if(!params.has('l')){selection.clear();for(const id of moduleStates.historia||defaults.historia)selection.add(id);}
+ }
  if(params.has('l')){
   const raw=params.get('l');
   // Obsługa obu formatów: nowy krótki 1.xxxxxxx oraz wcześniejsze linki z listą.
@@ -954,6 +961,7 @@ function shareURL(){
  u.searchParams.set('l',encodeCompactLayers());
  // Parametry licznika i okresu dotyczą wyłącznie modułu RUCH.
  if(mode!=='ruch')for(const key of ['licznik','okres','wartosc'])u.searchParams.delete(key);
+ if(mode==='historia'&&landrynkiOverlayActive)u.searchParams.set('landrynki','1');else u.searchParams.delete('landrynki');
  return u.pathname+u.search+u.hash;
 }
 function updateShareURL(){
@@ -991,14 +999,14 @@ function configureModes(next,{restoreCamera=true}={}){
 function openRuchPanel(){if(!window.DPRuch)return;const node=document.createElement('div');node.className='dp-ruch-panel';showPanel('Ruch rowerowy','Pomiary automatyczne',{},node);window.DPRuch.activate(node).finally(()=>syncVisibility());}
 function exitLandrynkiToStory(){
  window.DPLandrynki?.deactivate();landrynkiOverlayActive=false;
- syncVisibility();renderControls();openPanel('layers');
+ syncVisibility();renderControls();openPanel('layers');updateShareURL();
 }
 function activateLandrynkiOverlay(){
  // Ukrycie źródłowych warstw DASIE nie ukrywa dynamicznego wyróżnienia.
  // Usuwamy je, zanim włączymy Landrynki, niezależnie od historii kliknięć.
  if(selectedDasieTweetId)clearFeatureHighlight();
  landrynkiOverlayActive=true;
- syncVisibility();
+ syncVisibility();updateShareURL();
 }
 function openLandrynki(){if(window.DPNarratives?.active())window.DPNarratives.exit();activateLandrynkiOverlay();window.DPLandrynki?.choose();}
 function renderControls(){
@@ -1052,7 +1060,7 @@ function renderControls(){
 async function search(query){if(!query.trim())return;ui.results.classList.remove('hidden');ui.results.replaceChildren(textNode('p','Wyszukiwanie miejsc…'));const controller=new AbortController();if(search.previous)search.previous.abort();search.previous=controller;try{const url='https://api.mapbox.com/geocoding/v5/mapbox.places/'+encodeURIComponent(query)+'.json?access_token='+encodeURIComponent(cfg.token)+'&country=pl&language=pl&limit=6&proximity=19.94,50.06';const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();ui.results.replaceChildren();if(!data.features?.length){ui.results.append(textNode('p','Nie znaleziono lokalizacji.'));return}for(const f of data.features){const btn=document.createElement('button');btn.append(textNode('strong',f.text||'Lokalizacja'),textNode('small',f.place_name||''));btn.addEventListener('click',()=>{ui.results.classList.add('hidden');ui.input.value=f.place_name||f.text;map.flyTo({center:f.center,zoom:Math.max(map.getZoom(),15),essential:true});const nearby=textNode('p','Wybierz obiekt na mapie, aby zobaczyć jego dane. Automatyczne wyszukiwanie powiązanych treści w promieniu miejsca jest kolejnym etapem.');showPanel(f.text||'Lokalizacja','Wynik wyszukiwania',{},nearby)});ui.results.append(btn)}}catch(e){if(e.name!=='AbortError'){ui.results.replaceChildren(textNode('p','Nie udało się wyszukać. Sprawdź dostęp geokodowania dla tokenu Mapbox.'))}}}
 function hideLocation(){geoRequest++;if(locationMarker){locationMarker.remove();locationMarker=null;}$('locate').classList.remove('is-active');$('locate').setAttribute('aria-pressed','false');$('locate').title='Pokaż moją lokalizację'}
 function init(){base=baseFromURL();restoringShareState=true;restoreSharedView();if(!window.mapboxgl){$('status').textContent='Nie załadowano Mapbox GL JS';toast('Nie udało się załadować Mapbox GL JS');return}mapboxgl.accessToken=cfg.token;map=new mapboxgl.Map({container:'map',style:cfg.basemaps[baseFromURL()],center:cfg.home,zoom:cfg.zoom,maxZoom:16,hash:true,attributionControl:true});map.addControl(new mapboxgl.NavigationControl({showCompass:true}),'bottom-right');map.addControl(new mapboxgl.ScaleControl({unit:'metric',maxWidth:90}),'bottom-left');window.DPRuch?.init(map,{open:()=>{if(mode==='ruch')openRuchPanel()}});window.DPLandrynki?.init(map,(title,node)=>{ui.content.replaceChildren(node);openPanel('content')},exitLandrynkiToStory);window.DPNarratives?.init(map,{
- enter:()=>{window.DPLandrynki?.deactivate();landrynkiOverlayActive=false;clearFeatureHighlight();syncVisibility();},
+ enter:()=>{window.DPLandrynki?.deactivate();landrynkiOverlayActive=false;clearFeatureHighlight();syncVisibility();updateShareURL();},
  show:node=>{hiddenStoryScroll=null;ui.panel.classList.add('dp-story-active');ui.content.replaceChildren(node);openPanel('content');},
  materials:storyDasieMaterials,
  reveal:()=>{if(ui.content.firstElementChild?.classList.contains('dp-narrative')){openPanel('content');restoreStoryScroll()}},
@@ -1066,7 +1074,7 @@ map.on('idle',()=>{
   restoreThematicLayers();
   window.DPLandrynki?.refreshOpacity?.();
  }
-});map.on('load',()=>{restoreThematicLayers();restoringShareState=false;updateShareURL();if(mode==='ruch'){openRuchPanel();}else{scheduleWelcome();}if(isMobileSheet()&&mode!=='ruch')setMobileSheet('hidden',false)});map.on('moveend',updateShareURL);window.addEventListener('popstate',()=>{const q=new URLSearchParams(location.search);const dest=q.get('m');if(dest&&moduleLayerIds[dest]&&dest!==mode){configureModes(dest,{restoreCamera:false});}if(mode==='ruch'){window.DPRuch?.restoreFromBrowser();if(ui.panel.classList.contains('hidden'))openRuchPanel();}});map.on('error',e=>console.warn('[DaRoPlan Mapbox]',e.error||e));attachClicks();loadAudytyDirect();
+});map.on('load',()=>{restoreThematicLayers();restoringShareState=false;updateShareURL();if(mode==='ruch'){openRuchPanel();}else{scheduleWelcome();}if(isMobileSheet()&&mode!=='ruch')setMobileSheet('hidden',false);if(entryOpensLandrynki){renderControls();openLandrynki();}});map.on('moveend',updateShareURL);window.addEventListener('popstate',()=>{const q=new URLSearchParams(location.search);const dest=q.get('m');if(dest&&moduleLayerIds[dest]&&dest!==mode){configureModes(dest,{restoreCamera:false});}if(mode==='ruch'){window.DPRuch?.restoreFromBrowser();if(ui.panel.classList.contains('hidden'))openRuchPanel();}});map.on('error',e=>console.warn('[DaRoPlan Mapbox]',e.error||e));attachClicks();loadAudytyDirect();
 Promise.all([detectSourceLayers(),fetch('data/studio-layers.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Brak pliku stylu');return r.json()})]).then(([,data])=>{styleLayers=data;sourcesReady=true;restoreThematicLayers()}).catch(e=>{console.error('[DaRoPlan] Konfiguracja:',e);toast('Nie wczytano konfiguracji Studium / SIM: '+e.message)});
 $('layersBtn').addEventListener('click',()=>{if(window.DPNarratives?.active()){if(!ui.panel.classList.contains('hidden'))closePanel();else window.DPNarratives.reveal();return;}if(welcomeTimer){clearTimeout(welcomeTimer);welcomeTimer=null;}const isClosed=ui.panel.classList.contains('hidden')||(isMobileSheet()&&mobileSheet.state==='hidden');if(!isClosed)closePanel();else if(mode==='ruch')openRuchPanel();else if(mode==='historia'&&landrynkiOverlayActive&&window.DPLandrynki?.showCurrent?.()){}else {renderControls();openPanel('layers')}});window.addEventListener('resize',()=>{switchPanelLayout();updatePanelTab();if(isMobileSheet())syncMobileSheet(false);else updatePanelCamera(false)});$('panelExpand').onclick=()=>{if(isMobileSheet())return;const expanded=ui.panel.classList.toggle('expanded');$('panelExpand').setAttribute('aria-expanded',String(expanded));$('panelExpand').textContent=expanded?'⌄':'⌃'};setupMobileSheet();setupBaseControl();document.querySelectorAll('[data-mode]').forEach(el=>el.addEventListener('click',()=>{configureModes(el.dataset.mode);renderControls()}));$('searchForm').addEventListener('submit',e=>{e.preventDefault();search(ui.input.value)});$('brand').onclick=()=>{if(window.DPNarratives?.active())window.DPNarratives.exit();if(welcomeTimer){clearTimeout(welcomeTimer);welcomeTimer=null;}showWelcome(0)};$('locate').onclick=()=>{if(locationMarker){hideLocation();return}if(!navigator.geolocation)return toast('Geolokalizacja niedostępna');const requestId=++geoRequest;navigator.geolocation.getCurrentPosition(p=>{if(requestId!==geoRequest)return;const coords=[p.coords.longitude,p.coords.latitude];if(!locationMarker){const dot=document.createElement('div');dot.className='user-location-dot';dot.title='Twoja lokalizacja';locationMarker=new mapboxgl.Marker({element:dot,anchor:'center'}).setLngLat(coords).addTo(map)}else{locationMarker.setLngLat(coords)}$('locate').classList.add('is-active');$('locate').setAttribute('aria-pressed','true');$('locate').title='Ukryj moją lokalizację';map.flyTo({center:coords,zoom:Math.max(map.getZoom(),15),essential:true});},()=>toast('Nie udało się uzyskać lokalizacji. Sprawdź uprawnienia i HTTPS.'),{enableHighAccuracy:true,timeout:12000,maximumAge:30000})};$('share').onclick=async()=>{updateShareURL();try{await navigator.clipboard.writeText(location.href);toast('Skopiowano link do mapy')}catch(e){toast('Adres mapy: '+location.href)}};document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(window.DPNarratives?.active()){window.DPNarratives.exit();return;}ui.results.classList.add('hidden');if(activeFeature){clearSelection09();if(mode==='ruch')openRuchPanel();else{renderControls();openPanel('layers')}}else if(!ui.panel.classList.contains('hidden'))closePanel();else hideLocation()}});// Nowe podpisy i układ 0.9.1 bez przebudowy znanych identyfikatorów HTML.
 const captions={infra:['INFRA','struktura'],ruch:['▥','Ruch'],historia:['◷','STORY'],trasy:['⌁','Trasy'],wiecej:['•••','Więcej']};
