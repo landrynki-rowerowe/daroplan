@@ -9,6 +9,9 @@ window.DAROPLAN_CONFIG = {
   },
   home: [19.94765281677246,50.061712298362735],
   zoom:12,
+  // Wejście do Opowieści jest ukryte do pierwszej prawdziwej Opowieści (DEC-102, D3).
+  // Aby pokazać je wszystkim: true. Podgląd bez zmiany: ?opowiesci=1 w adresie mapy.
+  opowiesci:false,
   analysisUrl:'https://rowerowy.otwartyplan.org/dane/',
   infrastructureUrl:'https://rowerowy.otwartyplan.org/dane/infrastruktura/'
 };

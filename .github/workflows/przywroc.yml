@@ -1,0 +1,89 @@
+name: Przywróć DaRoPlan
+
+# Wycofanie wydania (PLAN-WYDANIA-2.0, sekcja 6). Zamienia katalogi z powrotem;
+# obecna wersja zostaje w wydania/ jako "wadliwa". Swieze dane .geojson zostaja.
+# Gdy GitHub nie dziala, to samo mozna zrobic w FileZilli dwiema zmianami polozenia katalogow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      cel:
+        description: Co przywrocic
+        type: choice
+        options: [proba, produkcja]
+        default: proba
+      zrodlo:
+        description: '"poprzednia" albo nazwa pliku z backup-daroplan/ (np. mapa-20270112-091500-7.tar.gz)'
+        type: string
+        default: poprzednia
+
+permissions:
+  contents: read
+  actions: read
+
+run-name: "Przywróć DaRoPlan: ${{ inputs.cel }}"
+
+jobs:
+  zgoda:
+    name: Zgoda wlasciciela
+    if: inputs.cel == 'produkcja' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: produkcja
+    steps:
+      - run: echo "Przywrocenie produkcji zatwierdzone"
+
+  przywroc:
+    needs: zgoda
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (needs.zgoda.result == 'success' || (inputs.cel == 'proba' && needs.zgoda.result == 'skipped'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: daroplan-mapa
+      cancel-in-progress: false
+    steps:
+      - name: Pobierz kod
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Sprawdz wybor
+        env:
+          WYBOR: ${{ inputs.cel }}
+          ZRODLO: ${{ inputs.zrodlo }}
+        run: |
+          set -euo pipefail
+          case "$WYBOR" in
+            produkcja) CEL=mapa ;;
+            proba) CEL=mapa-proba ;;
+            *) exit 1 ;;
+          esac
+          [[ "$ZRODLO" =~ ^(poprzednia|[A-Za-z0-9][A-Za-z0-9._-]*\.tar\.gz)$ ]] || {
+            echo "::error::Zrodlo to 'poprzednia' albo nazwa pliku .tar.gz"
+            exit 1
+          }
+          {
+            echo "CEL=$CEL"
+            echo "ZRODLO=$ZRODLO"
+            echo "ID=$(date -u +%Y%m%d-%H%M%S)-$GITHUB_RUN_NUMBER"
+          } >> "$GITHUB_ENV"
+
+      - name: Polacz z dhostingiem
+        uses: ./.github/actions/ssh-dhosting
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          port: ${{ secrets.SSH_PORT }}
+          user: ${{ secrets.SSH_USER }}
+          fingerprint: ${{ secrets.SSH_FINGERPRINT }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+
+      - name: Przywroc
+        run: ssh dhosting "sh -s -- przywroc $CEL $ID $ZRODLO" < scripts/wydanie.sh
+
+      - name: Sprawdz strone przez HTTP
+        run: python3 scripts/sprawdz_wydanie.py "https://rowerowy.otwartyplan.org/$CEL"
+
+      - name: Usun klucz z maszyny
+        if: always()
+        run: rm -f ~/.ssh/daroplan_key

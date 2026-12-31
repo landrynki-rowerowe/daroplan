@@ -1,0 +1,23 @@
+name: Aktualizuj VeloMałopolska PROD
+
+# Dane na produkcji: /mapa/data/ (DEC-045, DEC-102 D2). Kod z main.
+# DEV rusza godzine wczesniej, wiec blad w zrodle widac, zanim ruszy produkcja.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # GitHub Actions uzywa UTC: 05:23 UTC = 06:23 w Polsce zima, godzine pozniej latem.
+    - cron: "23 5 * * *"
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  prod:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/dane-rdzen.yml
+    with:
+      zestaw: velom
+      cel: prod
+    secrets: inherit

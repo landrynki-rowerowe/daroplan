@@ -1,0 +1,2 @@
+# Dhosting kompresuje application/json, ale nie domyślny typ plików .geojson (DEC-096).
+AddType application/json .geojson
