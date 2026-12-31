@@ -7,7 +7,7 @@
 .dp-obj-facts>div{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:10px 0;border-bottom:1px solid #e6ecef}
 .dp-obj-facts dt{color:#526673;font-size:14px}
 .dp-obj-facts dd{margin:0;font-size:16px;font-weight:650;text-align:right}
-.info-panel .dp-obj-know h3{margin:22px 0 6px;font-size:16px}
+#infoPanel .dp-obj-know h3{margin:22px 0 6px;font-size:16px;color:#172b37;text-transform:none;letter-spacing:normal}
 .info-panel .dp-obj-know p,.info-panel .dp-obj-know li{margin:0;font-size:15px;line-height:1.55}
 .dp-obj-know ul{margin:0;padding-left:19px}
 .info-panel .dp-obj-know li+li{margin-top:6px}
