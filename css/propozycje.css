@@ -4,7 +4,6 @@
 .dp-prop-back{padding:6px 0}
 .dp-prop-link{display:block;width:100%;padding:10px 0;border-bottom:1px solid #e6ecef}
 .dp-prop-link:hover,.dp-prop-back:hover{text-decoration:underline}
-.dp-prop-list{margin:0 0 10px 27px}
 .dp-prop-switch{display:flex;margin:18px 0 6px;padding:4px;border-radius:12px;background:#edf1f3}
 .dp-prop-switch button{flex:1;min-height:42px;border:0;border-radius:9px;background:none;color:#405963;font-size:15px;font-weight:600}
 .dp-prop-switch button[aria-pressed=true]{background:#fff;color:#24525c;box-shadow:0 1px 4px #172b3730}

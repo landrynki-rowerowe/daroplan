@@ -1,0 +1,28 @@
+/* Widok główny STORY (js/story.js). */
+.dp-menu-story .section-head+h3,.dp-menu-story>.note{display:none}
+.dp-menu-story .section-head h2{margin-bottom:10px}
+.dp-feed-filtry{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px;border-bottom:1px solid #e6ecef}
+.dp-feed-filtry button{min-height:38px;padding:0 14px;border:1px solid #cbd6db;border-radius:19px;background:#fff;color:#405963;font-size:14px;font-weight:600}
+.dp-feed-filtry button[aria-pressed=true]{background:#24525c;border-color:#24525c;color:#fff}
+.dp-post{display:flex;flex-direction:column;gap:5px;width:100%;padding:16px 0;border:0;border-bottom:1px solid #e6ecef;background:none;color:#172b37;text-align:left;font-size:15px;line-height:1.45}
+.dp-post:hover strong{text-decoration:underline}
+.dp-post strong{font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.dp-post img{display:block;width:100%;aspect-ratio:3/2;margin-top:7px;border:1px solid #dce4e8;border-radius:14px;object-fit:cover}
+.dp-post-meta{display:flex;flex-wrap:wrap;gap:0 8px;color:#5a6b75;font-size:13px}
+.dp-post-meta b{--kolor:#24525c;color:var(--kolor)}
+.dp-post-meta b::before{content:"";display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:var(--kolor)}
+.dp-post-landrynka .dp-post-meta b{--kolor:#a3530a}
+.dp-post-dasie .dp-post-meta b{--kolor:#c22222}
+.dp-post-dasie .dp-post-tekst{color:#5a6b75;font-size:14px}
+.dp-feed-wiecej{width:100%;min-height:44px;margin:16px 0;border:1px solid #cbd6db;border-radius:11px;background:#fff;color:#24525c;font-weight:650}
+.dp-story-warstwy{margin-top:16px;border-top:1px solid #e6ecef}
+.dp-story-warstwy summary{padding:13px 0;color:#405963;font-size:14px;font-weight:600;cursor:pointer}
+.dp-story-back{padding:6px 0 12px;border:0;background:none;color:#1469bb;font-size:15px}
+.dp-story-back:hover{text-decoration:underline}
+.dp-pin{--kolor:#24525c;width:26px;height:26px;padding:0;border:3px solid #fff;border-radius:50%;background:var(--kolor);box-shadow:0 1px 7px #0008}
+.dp-pin-landrynka{width:44px;height:44px;border-width:2px;background:#c92626 url(../assets/landrynki-avatar.jpg) center/cover}
+.dp-pin-dasie{--kolor:#dc2424;width:20px;height:20px}
+.dp-pin:hover,.dp-pin.is-hot{z-index:2;box-shadow:0 0 0 4px #ffd34d,0 1px 7px #0008}
+.dp-pin:focus-visible{outline:3px solid #2177e5;outline-offset:3px}
+@media(max-width:880px){.dp-feed-filtry{flex-wrap:nowrap;gap:6px;overflow-x:auto}.dp-feed-filtry button{flex:none;padding:0 11px;font-size:13px}}
+@media(pointer:coarse){.dp-pin::after{content:"";position:absolute;inset:-12px;border-radius:50%}}

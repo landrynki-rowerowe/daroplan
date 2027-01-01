@@ -9,6 +9,10 @@ const rad=Math.PI/180;
 // C12: przy ograniczeniu ruchu w systemie przejazdy stoją w połowie trasy, bez pętli animacji.
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 let focusNext=null;
+// Tempo jak w filmie właściciela z mostu Piłsudskiego i kładki Bernatka (X, 1.03.2023): punkt pokonuje
+// ok. 1/8 szerokości kadru na sekundę. Liczone dla kadru paczuszki; późniejszy zoom nie zmienia prędkości.
+const FRAME_SHARE=.125;
+let speed=40,fromFeed=false;
 // B10: przerysowanie panelu nie gubi fokusu klawiatury (ten sam element albo nagłówek ekranu).
 function keepFocus(draw){
  const panel=document.getElementById('infoPanel'),a=document.activeElement;
@@ -41,7 +45,7 @@ function loop(time){
  if(!active)return;
  const delta=last?Math.min(80,time-last):0;last=time;
  for(const obj of items){
-  obj.distance=(obj.distance||0)+delta/1000*15;
+  obj.distance=(obj.distance||0)+delta/1000*speed;
   obj.marker.setLngLat(locate(obj,obj.distance));
  }
  frame=requestAnimationFrame(loop);
@@ -89,7 +93,7 @@ function render({silent=false}={}){
   if(route.description)wrap.append(el('p','dp-landrynki-description',route.description));
  }else{
   const heading=el('div','dp-landrynki-heading');
-  const exitButton=el('button','dp-landrynki-back','←');exitButton.type='button';exitButton.setAttribute('aria-label','Wróć do listy paczuszek Landrynek');exitButton.title='Wszystkie paczuszki';exitButton.onclick=goList;
+  const exitButton=el('button','dp-landrynki-back','←');exitButton.type='button';exitButton.setAttribute('aria-label',fromFeed?'Wróć do STORY':'Wróć do listy paczuszek Landrynek');exitButton.title=fromFeed?'Powrót do STORY':'Wszystkie paczuszki';exitButton.onclick=backFromPackage;
   heading.append(exitButton,el('h2','dp-landrynki-title',packageData.title));wrap.append(heading);
   // Opis HTML z CMS wyświetlamy jako tekst; nie wstawiamy niezweryfikowanego HTML.
   if(packageData.descriptionHtml){const text=htmlToText(packageData.descriptionHtml);if(text)wrap.append(el('p','dp-landrynki-description',text));}
@@ -128,7 +132,7 @@ function renderMessage(){
  if(retry){const r=el('button','dp-landrynki-open','Spróbuj ponownie');r.type='button';r.onclick=retry;box.append(r)}
  show(title,box);
 }
-function backFromPackage(){if(packageList.length)goList();else choose()}
+function backFromPackage(){if(fromFeed)exitLandrynki();else if(packageList.length)goList();else choose()}
 function showCurrent(){
  if(view==='package'&&packageData){render();return true}
  if(view==='list'){renderList();return true}
@@ -136,7 +140,7 @@ function showCurrent(){
  return false;
 }
 function deactivate(){
- revision++;listSession++;removeRouteMarkers();for(const obj of packagePins)obj.marker.remove();packagePins=[];packageList=[];detailsCache.clear();view='closed';message=null;
+ revision++;listSession++;fromFeed=false;removeRouteMarkers();for(const obj of packagePins)obj.marker.remove();packagePins=[];packageList=[];detailsCache.clear();view='closed';message=null;
 }
 function addMarkers(data){
  for(const route of data.routes){
@@ -152,13 +156,19 @@ function framePackage(){
  if(!pts.length)return;
  const bounds=new mapboxgl.LngLatBounds(pts[0],pts[0]);pts.forEach(p=>bounds.extend(p));
  const mobile=window.matchMedia('(max-width:880px)').matches;
- map.fitBounds(bounds,{padding:mobile?{top:90,bottom:Math.round(innerHeight*.48),left:45,right:45}:{top:85,bottom:85,left:55,right:Math.min(560,Math.round(innerWidth*.40))},maxZoom:16,duration:650});
+ const options={padding:mobile?{top:90,bottom:Math.round(innerHeight*.48),left:45,right:45}:{top:85,bottom:85,left:55,right:Math.min(560,Math.round(innerWidth*.40))},maxZoom:16};
+ const zoom=map.cameraForBounds(bounds,options)?.zoom??16;
+ const frame=mobile?Math.min(innerWidth,innerHeight*.48):Math.min(innerHeight,innerWidth-Math.min(520,innerWidth*.48));
+ speed=frame*FRAME_SHARE*40075017*Math.cos(bounds.getCenter().lat*rad)/(512*2**zoom);
+ map.fitBounds(bounds,{...options,duration:650});
 }
-async function open(id){
+// fromFeed: paczuszka otwarta z listy wpisów STORY, więc strzałka wraca prosto do STORY.
+async function open(id,options={}){
  if(!map||!API())return;
+ if('fromFeed' in options)fromFeed=options.fromFeed;
  revision++;const current=revision;removeRouteMarkers();
  const cached=detailsCache.get(Number(id)),title=cached?.title||packageList.find(p=>p.id===Number(id))?.title||'Landrynki';
- const back={back:backFromPackage,backLabel:'Wróć do listy paczuszek Landrynek'};
+ const back={back:backFromPackage,backLabel:fromFeed?'Wróć do STORY':'Wróć do listy paczuszek Landrynek'};
  if(!cached)showMessage({title,text:'Wczytywanie…',...back});
  try{
   const data=cached||await API().detail(id);
@@ -178,10 +188,8 @@ function renderList(){
  heading.append(exit,el('h2','dp-landrynki-title','Landrynki Rowerowe'));box.append(heading);
  if(!packageList.length)box.append(el('p','','Brak opublikowanych paczuszek.'));
  for(const item of packageList){
-  const b=el('button','dp-landrynki-card');b.type='button';
-  if(item.featuredImageUrl){const img=el('img');img.src=item.featuredImageUrl;img.alt='';img.loading='lazy';b.append(img)}
-  const content=el('span','dp-landrynki-card-text');content.append(el('strong','',item.title),el('small','',item.excerpt||API().routeLabel(item.routeCount)));b.append(content);
-  b.onclick=()=>open(item.id);box.append(b);
+  // Ten sam wygląd wpisu co na liście STORY (js/story.js).
+  box.append(window.DPStory.karta(window.DPStory.zLandrynek([item])[0],()=>open(item.id)));
  }
  show('Landrynki Rowerowe',box);
 }
