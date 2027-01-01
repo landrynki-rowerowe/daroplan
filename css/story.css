@@ -20,9 +20,8 @@
 .dp-story-back{padding:6px 0 12px;border:0;background:none;color:#1469bb;font-size:15px}
 .dp-story-back:hover{text-decoration:underline}
 .dp-pin{--kolor:#24525c;width:26px;height:26px;padding:0;border:3px solid #fff;border-radius:50%;background:var(--kolor);box-shadow:0 1px 7px #0008}
-.dp-pin-landrynka{width:44px;height:44px;border-width:2px;background:#c92626 url(../assets/landrynki-avatar.jpg) center/cover}
 .dp-pin-dasie{--kolor:#dc2424;width:20px;height:20px}
 .dp-pin:hover,.dp-pin.is-hot{z-index:2;box-shadow:0 0 0 4px #ffd34d,0 1px 7px #0008}
 .dp-pin:focus-visible{outline:3px solid #2177e5;outline-offset:3px}
-@media(max-width:880px){.dp-feed-filtry{flex-wrap:nowrap;gap:6px;overflow-x:auto}.dp-feed-filtry button{flex:none;padding:0 11px;font-size:13px}}
+@media(max-width:880px){.dp-feed-filtry{flex-wrap:nowrap;gap:6px;overflow-x:auto}.dp-feed-filtry button{flex:none;padding:0 9px;font-size:13px}}
 @media(pointer:coarse){.dp-pin::after{content:"";position:absolute;inset:-12px;border-radius:50%}}
