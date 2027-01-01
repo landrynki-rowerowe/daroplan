@@ -14,7 +14,7 @@ const punkty=()=>({type:'FeatureCollection',features:(dane?.propozycje||[]).map(
  geometry:{type:'Point',coordinates:p.srodek},properties:{propozycja:p.id,rodzaj:'znacznik',tytul:p.tytul}}))});
 
 function wczytaj(){
- return obietnica??=fetch('assets/propozycje/propozycje.json?v=1').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()})
+ return obietnica??=fetch('assets/propozycje/propozycje.json?v=2').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()})
   .then(d=>{dane=d;zasil();return d}).catch(e=>{obietnica=null;throw e});
 }
 function zasil(){
@@ -26,37 +26,48 @@ const pusty={type:'FeatureCollection',features:[]};
 const zrodla={propozycje:{type:'geojson',data:pusty,maxzoom:20,tolerance:0.1},'propozycje-znaczniki':{type:'geojson',data:pusty}};
 const jest=(...r)=>['in',['get','rodzaj'],['literal',r]];
 const wybrany=(tak,nie)=>['case',['==',['get','nr'],zaznaczony],tak,nie];
-const szerokosc=()=>['interpolate',['linear'],['zoom'],12,wybrany(5,2.5),16,wybrany(11,7)];
+const szerokosc=()=>['interpolate',['linear'],['zoom'],12,wybrany(6,3),14.5,wybrany(13,9),16,wybrany(17,13)];
 function warstwy(){
  const czcionka=['Open Sans Bold','Arial Unicode MS Bold'],s=ukryte?'none':'visible';
  return [
   {id:'dp-prop-rysunek',type:'fill',source:ZRODLO,minzoom:13,filter:jest('rysunek'),
    layout:{'fill-sort-key':['get','kolejnosc']},paint:{'fill-color':['get','kolor'],'fill-antialias':true}},
   {id:'dp-prop-obrys',type:'line',source:ZRODLO,minzoom:12,filter:jest('kierunek','przekroj'),
-   layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],12,wybrany(8,5),16,wybrany(16,11)]}},
+   layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],12,wybrany(9,5),14.5,wybrany(18,13),16,wybrany(22,17)]}},
   {id:'dp-prop-kierunek',type:'line',source:ZRODLO,minzoom:12,filter:jest('kierunek'),
    layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':KOLOR,'line-width':szerokosc()}},
   {id:'dp-prop-przekroj',type:'line',source:ZRODLO,minzoom:12,filter:jest('przekroj'),
    paint:{'line-color':KOLOR,'line-width':szerokosc(),'line-dasharray':[1.2,.8]}},
   {id:'dp-prop-strzalki',type:'symbol',source:ZRODLO,minzoom:13.5,filter:jest('kierunek'),
-   layout:{'symbol-placement':'line','symbol-spacing':60,'text-field':'▶','text-size':13,'text-keep-upright':false,'text-rotation-alignment':'map','text-allow-overlap':true},
+   layout:{'symbol-placement':'line','symbol-spacing':46,'text-field':'▶','text-size':['interpolate',['linear'],['zoom'],13.5,13,16,19],'text-keep-upright':false,'text-rotation-alignment':'map','text-allow-overlap':true},
    paint:{'text-color':'#fff'}},
+  {id:'dp-prop-numer',type:'symbol',source:ZRODLO,minzoom:13.5,filter:jest('kierunek','przekroj'),
+   layout:{'symbol-placement':'line-center','text-field':['get','znak'],'text-font':czcionka,'text-size':17,'text-rotation-alignment':'viewport','text-offset':[0,-1.5],'text-allow-overlap':true,'text-ignore-placement':true},
+   paint:{'text-color':KOLOR,'text-halo-color':'#fff','text-halo-width':3}},
   {id:'dp-prop-filtr',type:'circle',source:ZRODLO,minzoom:13,filter:jest('filtr'),
    paint:{'circle-radius':wybrany(19,15),'circle-color':KOLOR,'circle-stroke-color':'#fff','circle-stroke-width':3}},
   {id:'dp-prop-filtr-znak',type:'symbol',source:ZRODLO,minzoom:13,filter:jest('filtr'),
    layout:{'text-field':['get','znak'],'text-font':czcionka,'text-size':['case',['==',['get','znak'],'BUS'],10,17],'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#fff'}},
-  {id:'dp-prop-znacznik',type:'circle',source:ZRODLO+'-znaczniki',maxzoom:15,
+  {id:'dp-prop-znacznik',type:'circle',source:ZRODLO+'-znaczniki',maxzoom:16,
    paint:{'circle-radius':['interpolate',['linear'],['zoom'],10,6,14,10],'circle-color':KOLOR,'circle-stroke-color':'#fff','circle-stroke-width':2.5}},
-  {id:'dp-prop-nazwa',type:'symbol',source:ZRODLO+'-znaczniki',minzoom:12,maxzoom:15,
+  {id:'dp-prop-nazwa',type:'symbol',source:ZRODLO+'-znaczniki',minzoom:12,maxzoom:16,
    layout:{'text-field':['get','tytul'],'text-font':czcionka,'text-size':13,'text-anchor':'top','text-offset':[0,1],'text-max-width':13},
    paint:{'text-color':KOLOR,'text-halo-color':'#fff','text-halo-width':2}}
  ].map(w=>w.source===ZRODLO&&s==='none'?{...w,layout:{...w.layout,visibility:s}}:w);
+}
+// Przy otwartym rysunku ulicy chowamy linie i filtry obszaru, bo zasłaniałyby go;
+// otwarta propozycja nie potrzebuje też własnego znacznika.
+function pokazana(w){
+ if(w.source!==ZRODLO)return wlaczona;
+ const rysunek=dane?.propozycje.find(p=>p.id===otwarta)?.typ==='projekt';
+ return wlaczona&&!ukryte&&(w.id==='dp-prop-rysunek'||!rysunek);
 }
 // Widocznością całej grupy steruje app.js; przełącznik „Dziś” chowa tylko rysunek propozycji.
 function odswiez(){
  for(const w of warstwy()){
   if(!map.getLayer(w.id))continue;
-  if(w.source===ZRODLO)map.setLayoutProperty(w.id,'visibility',wlaczona&&!ukryte?'visible':'none');
+  map.setLayoutProperty(w.id,'visibility',pokazana(w)?'visible':'none');
+  if(w.source!==ZRODLO)map.setFilter(w.id,['!=',['get','propozycja'],otwarta||'']);
   for(const [k,v] of Object.entries(w.paint))if(JSON.stringify(v).includes('"nr"'))map.setPaintProperty(w.id,k,v);
  }
 }

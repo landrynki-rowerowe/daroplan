@@ -31,7 +31,7 @@ PROJEKTY = [
     ('rakowicka-lubomirskiego', [19.9510, 50.0675, 19.9540, 50.0695], 'Rakowicka przy Lubomirskiego',
      'Droga dla rowerów wzdłuż Rakowickiej, przy kościele i klasztorze Karmelitów.', 'osiedle-oficerskie'),
     ('halicka-przemyska', [19.9505, 50.0515, 19.9525, 50.0530], 'Halicka i Przemyska',
-     'Drogi dla rowerów i węższa jezdnia u zbiegu Halickiej i Przemyskiej na Kazimierzu.', None),
+     'Drogi dla rowerów i jezdnia o szerokości 4 m u zbiegu Halickiej i Przemyskiej na Kazimierzu.', None),
 ]
 
 AUTOR = 'Fundacja Otwarty Plan'
@@ -158,7 +158,7 @@ def main():
     propozycje.append({
         'id': 'osiedle-oficerskie', 'tytul': 'Osiedle Oficerskie bez tranzytu', 'typ': 'obszar', 'srodek': [19.9562, 50.0731],
         'bbox': [19.9491, 50.0686, 19.9619, 50.0786], 'data': '2026-12-16', 'autor': AUTOR,
-        'opis': 'Każdy dojedzie samochodem pod swój adres, ale nikt nie użyje osiedla jako skrótu. '
+        'opis': 'Cel: osiedle przestaje być skrótem, a dojazd do każdego adresu zostaje. '
                 'Siedem zmian w organizacji ruchu zamienia przelot w pętlę.',
         'dzialania': dzialania})
 
@@ -171,7 +171,10 @@ def main():
             if z < s.x < w and pd < s.y < pn:
                 czesc.append(f)
         uzyte += len(czesc)
-        czesc.sort(key=lambda f: (f['properties']['zIndex'], f['properties']['createdAt']))
+        # Przy równym zIndex linie leżą nad wielokątami: właściciel podnosił zIndex chodnika i obniżał jezdni tylko tam,
+        # gdzie chodnik ma je zakryć, a przejścia leżą na jezdniach.
+        czesc.sort(key=lambda f: (f['properties']['zIndex'], f['geometry']['type'] != 'Polygon',
+                                  f['properties']['infrastructureType'] != 'roadway', f['properties']['createdAt']))
         gran, opisy = None, {}
         for i, f in enumerate(czesc):
             p = f['properties']
