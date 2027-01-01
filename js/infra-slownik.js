@@ -28,14 +28,15 @@ const TYPY={
  cpr:{nazwa:'Droga dla pieszych i rowerów',kolor:NIEBIESKI,linia:'dashed',znaki:['C-13/C-16'],standard:['06-drogi-dla-rowerow/06-04-drogi-dla-rowerow-i-pieszych.html','Drogi dla rowerów i pieszych'],data:'Oddany do użytkowania',
   opis:'Wspólna przestrzeń: piesi i rowerzyści korzystają z całej szerokości drogi.',
   teren:['Na niebieskim, okrągłym znaku są pieszy i rower, przedzieleni białą ',['poziomą'],' kreską.'],
-  zasady:['Pieszy ma tu pierwszeństwo. Zachowaj szczególną ostrożność.','Zwolnij przy mijaniu i zostaw pieszym miejsce.',OBOWIAZEK]},
+  zasady:['Pieszy ma tu pierwszeństwo. Zachowaj szczególną ostrożność.','Zwolnij przy mijaniu i zostaw pieszym miejsce.','Jeśli dzwonisz, to tylko informacyjnie, delikatnie.',OBOWIAZEK]},
  c16t22:{nazwa:'Chodnik, po którym można jechać rowerem',kolor:NIEBIESKI,linia:'dotted',znaki:['C-16 z tabliczką'],standard:['04-ruch-rowerowy-w-jezdni-na-zasadach/index.html','Ruch rowerowy na zasadach ogólnych'],data:'Wyznaczony',
   opis:'Droga dla pieszych, na którą znak wpuszcza także rowery. Możesz z niej skorzystać, ale nie musisz.',
   teren:'Pod niebieskim znakiem z pieszymi jest tabliczka „Nie dotyczy” z symbolem roweru.',
   zasady:['Jesteś gościem: ustępuj pieszym pierwszeństwa.','Jedź powoli, w tempie zbliżonym do pieszego.']},
  pord:{nazwa:'Chodnik przy szybkiej ulicy',kolor:NIEBIESKI,linia:'dotted',data:'Dopuszczony dla rowerów',standard:['','Spis treści'],
-  opis:'Przepisy pozwalają jechać tu rowerem, bo na jezdni wolno jechać szybciej niż 50 km/h, chodnik ma co najmniej 2 m szerokości i brakuje drogi lub pasa dla rowerów.',
-  teren:'Zwykle nie ma tu znaku dla rowerów. Zezwolenie wynika z samych przepisów.',
+  opis:'Droga dla pieszych, po której możesz jechać rowerem, bo spełnia trzy warunki:',
+  warunki:['ma co najmniej 2 m szerokości,','na jezdni wolno jechać szybciej niż 50 km/h,','nie ma tu drogi ani pasa dla rowerów.'],
+  teren:'Nie ma tu specjalnego oznakowania dla rowerzystów. Zezwolenie wynika z samych przepisów.',
   zasady:['Jedź powoli, w tempie zbliżonym do pieszego.','Ustępuj pieszym pierwszeństwa i nie utrudniaj im ruchu.']},
  pas:{nazwa:'Pas ruchu dla rowerów',kolor:ZIELONY,linia:'solid',znaki:['P-23 na jezdni'],standard:['05-pasy-ruchu-dla-rowerow/index.html','Pasy ruchu dla rowerów'],data:'Wyznaczony',
   opis:'Część jezdni wydzielona linią i przeznaczona dla rowerów.',
@@ -48,7 +49,7 @@ const TYPY={
  kontraruch:{nazwa:'Kontraruch rowerowy',kolor:ZIELONY,linia:'dashed',znaki:['B-2 z tabliczką'],standard:['04-ruch-rowerowy-w-jezdni-na-zasadach/04-02-dwukierunkowy-ruch-rowerow-w-ulicach.html','Dwukierunkowy ruch rowerów w ulicach jednokierunkowych'],data:'Wprowadzony',
   opis:'Ulica jednokierunkowa dla samochodów, a dwukierunkowa dla rowerów. Nie ma tu osobnego pasa.',
   teren:'Pod znakiem zakazu wjazdu jest tabliczka „Nie dotyczy” z rowerem. Na drugim końcu ulicy taka sama tabliczka wisi pod znakiem drogi jednokierunkowej.',
-  zasady:['Trzymaj się prawej strony, także gdy jedziesz pod prąd samochodów.','Przy mijaniu zwolnij, bo ulica bywa wąska.','Uważaj na skrzyżowaniach: nie każdy spodziewa się roweru z tej strony.']},
+  zasady:['Trzymaj się prawej strony, także gdy jedziesz pod prąd samochodów.','Przy mijaniu zwolnij, bo ulica bywa wąska.','Niepisana zasada: ustępuje ten, kto ma zaparkowane auta po swojej stronie. Stoją po stronie samochodu? Pierwszeństwo masz Ty. Stoją po Twojej? Przepuść samochód. Stoją po obu? Musicie się dogadać :)','Uważaj na skrzyżowaniach: nie każdy spodziewa się roweru z tej strony.']},
  suggestion:{nazwa:'Sugerowana trasa',kolor:CZERWONY,linia:'dotted',standard:['04-ruch-rowerowy-w-jezdni-na-zasadach/index.html','Ruch rowerowy w jezdni na zasadach ogólnych'],
   opis:'Połączenie w ruchu ogólnym, które podpowiada DaRoPlan. Nie ma tu osobnej infrastruktury rowerowej.',
   teren:'Nie szukaj znaków rowerowych. To wskazówka na mapie, a nie oznakowany szlak.',
@@ -120,6 +121,7 @@ function fakty(wiersze){
 function wiedza(typ,tytulOpisu){
  const s=el('section','dp-obj-know');
  s.append(el('h3','',tytulOpisu),el('p','',typ.opis));
+ if(typ.warunki){const u=el('ul');for(const w of typ.warunki)u.append(el('li','',w));s.append(u)}
  if(typ.teren){
   s.append(el('h3','','Jak to poznasz na ulicy'));
   const w=el('div','dp-obj-sign');
