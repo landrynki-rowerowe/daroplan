@@ -130,11 +130,11 @@ function updatePanelCamera(animate=true){
 }
 
 const infraCategories=[
- {id:'ddr',name:'Droga dla rowerów',color:'#2632ef'},
- {id:'cpr',name:'Ciąg pieszo-rowerowy',color:'#2632ef',dash:'dashed'},
- {id:'allowed',name:'Chodnik z dopuszczonym ruchem rowerów',color:'#2632ef',dash:'dotted'},
- {id:'pas',name:'Pas rowerowy',color:'#159924'},
- {id:'contra',name:'Kontrapas / kontraruch',color:'#159924',dash:'dashed'}
+ {id:'ddr',name:'Droga dla rowerów',color:'#230ffa'},
+ {id:'cpr',name:'Ciąg pieszo-rowerowy',color:'#230ffa',dash:'dashed'},
+ {id:'allowed',name:'Chodnik z dopuszczonym ruchem rowerów',color:'#230ffa',dash:'dotted'},
+ {id:'pas',name:'Pas rowerowy',color:'#1c9e05'},
+ {id:'contra',name:'Kontrapas / kontraruch',color:'#1c9e05',dash:'dashed'}
 ];
 const selection=new Set(['infra','suggestions','construction','borders','ddr','cpr','allowed','pas','contra']);
 let infraExpanded=true,geoRequest=0;
@@ -228,11 +228,21 @@ if(sourceLayers.tempoLines){
 }
 const core='DaRoPlan - infrastruktura rowerowa';
 const category=(...cats)=>['in',['get','category'],['literal',cats]];
-const colors=[['ddr','#2632ef'],['cpr','#2632ef',[2.5,1.5]],['c16t22','#2632ef',[1,2]],['pord','#2632ef',[1,2]],['pas','#159924'],['kontraruch','#159924',[2.5,1.5]],['kontrapas','#159924',[2.5,1.5]]];
-for(const [c,color,dash] of colors){const g=({c16t22:'allowed',pord:'allowed',kontraruch:'contra',kontrapas:'contra'})[c]||c;add(c,line('infra-'+c,'dp-infra',core,color,category(c),dash,2.5),'infra:'+g);}
-add('oneway',{id:'dp-oneway',type:'symbol',minzoom:13.5,source:'dp-infra','source-layer':core,filter:['all',['==',['get','category'],'ddr'],['==',['get','additional_info'],'one-way']],layout:{'symbol-placement':'line','symbol-spacing':70,'text-field':'▶','text-size':['interpolate',['linear'],['zoom'],13.5,10,16,14],'text-rotation-alignment':'map','text-keep-upright':false,'text-allow-overlap':true},paint:{'text-color':'#253bf0','text-halo-color':'#fff','text-halo-width':['interpolate',['linear'],['zoom'],13.5,.6,16,1.2]}},'infra:ddr');
-add('suggestions',line('suggestions','dp-infra',core,'#e32626',category('suggestion'),[1,2],2.4),'suggestions');
-add('construction',line('construction','dp-infra',core,'#ee9a12',category('ddr-p','cpr-p','kontraruch-p','kontrapas-p'),[2.5,1.5],3.2),'construction');
+// Styl infrastruktury 1:1 z DaRoPlanu 1.0 (ibikekrakow.com/mapa): kolory, kreski, kolejność i szerokość
+// zależna od zoomu: 1 px do zoomu 12, 2 px od 15; „w budowie” 2 i 4 px. Nie zmieniać bez zgody właściciela.
+const infraLine=(id,cats,color,dash,[from,to]=[1,2])=>{
+ const layer={id:'dp-'+id,type:'line',source:'dp-infra','source-layer':core,filter:category(...cats),
+  paint:{'line-color':color,'line-opacity':1,'line-width':['interpolate',['linear'],['zoom'],12,from,15,to]}};
+ if(dash)layer.paint['line-dasharray']=dash;
+ return layer;
+};
+add('suggestions',infraLine('suggestions',['suggestion'],'#fd0d0d',[1,2]),'suggestions');
+add('construction',infraLine('construction',['ddr-p','cpr-p','kontraruch-p','kontrapas-p'],'#faa004',[2.5,1.5],[2,4]),'construction');
+for(const [c,color,dash] of [['kontraruch','#1c9e05',[2.5,1.5]],['kontrapas','#1c9e05',[2.5,1.5]],['pas','#1c9e05'],['c16t22','#230ffa',[1,2]],['pord','#230ffa',[1,2]],['cpr','#230ffa',[2.5,1.5]],['ddr','#230ffa']]){
+ const g=({c16t22:'allowed',pord:'allowed',kontraruch:'contra',kontrapas:'contra'})[c]||c;
+ add(c,infraLine('infra-'+c,[c],color,dash),'infra:'+g);
+}
+add('oneway',{id:'dp-oneway',type:'symbol',minzoom:13.5,source:'dp-infra','source-layer':core,filter:['all',['==',['get','category'],'ddr'],['==',['get','additional_info'],'one-way']],layout:{'symbol-placement':'line','symbol-spacing':70,'text-field':'▶','text-size':['interpolate',['linear'],['zoom'],13.5,10,16,14],'text-rotation-alignment':'map','text-keep-upright':false,'text-allow-overlap':true},paint:{'text-color':'#230ffa','text-halo-color':'#fff','text-halo-width':['interpolate',['linear'],['zoom'],13.5,.6,16,1.2]}},'infra:ddr');
 
 add('counters',circle('counters','dp-counters','liczniki_petle_pomiaru_ruchu_row','#f47a20'),'counters');
 add('stojaki',circle('stojaki','dp-stojaki',null,'#0071ac'),'stojaki');
@@ -551,6 +561,9 @@ function applySatelliteContrast(){
    const haloId=id+'-halo';
    if(!map.getLayer(haloId)){
      const spec={id:haloId,type:'line',source:layer.source,paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],9,2,11,2.7,13.5,4.6,16,7.8],'line-opacity':.96}};
+     // Linie infrastruktury są cienkie (styl DaRoPlanu 1.0), więc i obrys: po ok. 1 px z każdej strony.
+     if(group.startsWith('infra:')||group==='suggestions')spec.paint['line-width']=['interpolate',['linear'],['zoom'],12,2.6,15,4.4];
+     if(group==='construction')spec.paint['line-width']=['interpolate',['linear'],['zoom'],12,4,15,6.4];
      if(layer['source-layer'])spec['source-layer']=layer['source-layer'];
      if(layer.filter)spec.filter=layer.filter;
      try{map.addLayer(spec,id);layerIndex.set(haloId,group)}catch(e){console.warn('Nie można dodać obrysu',haloId,e)}
@@ -582,7 +595,7 @@ function syncVisibility(){
   const layer=map.getLayer(id);
   if(!layer)continue;
   if(layer.type==='line'){
-   map.setPaintProperty(id,'line-opacity',ruchBackdrop?0.4:(id.endsWith('-halo')?0.96:0.93));
+   map.setPaintProperty(id,'line-opacity',ruchBackdrop?0.4:(id.endsWith('-halo')?0.96:1));
   }else if(layer.type==='symbol'&&id==='dp-oneway'){
    map.setPaintProperty(id,'text-opacity',ruchBackdrop?0.5:1);
   }
@@ -1053,7 +1066,7 @@ function renderControls(){
  infraHeader.append(row('infra','Infrastruktura rowerowa'));
  const expand=document.createElement('button');expand.type='button';expand.className='expand-infra';expand.textContent=infraExpanded?'▾':'▸';expand.title=infraExpanded?'Zwiń kategorie':'Rozwiń kategorie';expand.setAttribute('aria-expanded',String(infraExpanded));expand.onclick=()=>{infraExpanded=!infraExpanded;renderControls()};infraHeader.append(expand);if(mode==='infra')box.append(infraHeader);
  if(mode==='infra'&&infraExpanded){const wrap=document.createElement('div');wrap.className='infra-children';for(const cat of infraCategories)wrap.append(row(cat.id,cat.name,swatch(cat.color,cat.dash)));box.append(wrap)}
- const legend={suggestions:['#e32626','dotted'],construction:['#ee9a12','dashed'],tempoLines:['#f5d51b',null],tempo20:['#ffb767',null],counters:['#f47a20',null],dasie:['#dc2424',null]};
+ const legend={suggestions:['#fd0d0d','dotted'],construction:['#faa004','dashed'],tempoLines:['#f5d51b',null],tempo20:['#ffb767',null],counters:['#f47a20',null],dasie:['#dc2424',null]};
  for(const layer of layerGroups){if(layer.id==='infra'||!moduleLayerIds[mode].includes(layer.id))continue;const detail=legend[layer.id];box.append(row(layer.id,layer.title,detail?swatch(...detail):null));if(layer.id==='propozycje'&&selection.has('propozycje')&&window.DPPropozycje)box.append(window.DPPropozycje.spis());if(layer.id==='crossings'){
   const crossingLegend=[['#2878d0','Wykonane przez ZDMK'],['#ee8b27','Trwa remont / budowa'],['#db4242','Propozycje społeczne'],['#904ac3','Priorytet — do zrobienia'],['#858b94','Wykonane przez NZDR']];
   const block=document.createElement('div');block.className='infra-children';
