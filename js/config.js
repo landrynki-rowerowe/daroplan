@@ -12,6 +12,8 @@ window.DAROPLAN_CONFIG = {
   // Wejście do Opowieści jest ukryte do pierwszej prawdziwej Opowieści (DEC-102, D3).
   // Aby pokazać je wszystkim: true. Podgląd bez zmiany: ?opowiesci=1 w adresie mapy.
   opowiesci:false,
+  // „Propozycje FOP” w module Więcej: false = tylko na mapa-dev albo z ?propozycje=1 w adresie.
+  propozycje:false,
   analysisUrl:'https://rowerowy.otwartyplan.org/dane/',
   infrastructureUrl:'https://rowerowy.otwartyplan.org/dane/infrastruktura/'
 };

@@ -7,51 +7,49 @@
 (()=>{
 const NIEBIESKI='#2632ef',ZIELONY='#159924',CZERWONY='#e32626',POMARANCZ='#ee9a12';
 
-// Schematy znaków. Uproszczone, własne rysunki.
-const rower=(x,y,s,k='#fff')=>`<g transform="translate(${x} ${y}) scale(${s})" fill="none" stroke="${k}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="-15" cy="8" r="10"/><circle cx="15" cy="8" r="10"/><path d="M-15 8 -8 -9H9L0 8H-15M-8 -9 0 8M15 8 8 -15H14M-12 -14H-5M-8 -9-9.500-14"/></g>`;
-const pieszy=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="#fff"><circle cx="-4" cy="-19" r="4.500"/><path d="M-9-12H1L4 5H-1V21H-7V5H-12Z"/><circle cx="12" cy="-7" r="3.500"/><path d="M8-2H16L18 10H15V21H9V10H6Z"/></g>`;
-const kolo='<circle cx="50" cy="50" r="47" fill="#0b5cab" stroke="#fff" stroke-width="2"/>';
-const tabliczka=`<rect x="8" y="104" width="84" height="34" rx="3" fill="#fff" stroke="#1d2b33" stroke-width="2"/><text x="50" y="116" text-anchor="middle" font-size="11" font-family="system-ui,sans-serif" fill="#1d2b33">Nie dotyczy</text>${rower(50,127,.44,'#1d2b33')}`;
-const svg=(h,opis,tresc)=>`<svg viewBox="0 0 100 ${h}" role="img" aria-label="${opis}">${tresc}</svg>`;
+// Znaki z assets/znaki/ (źródła: ZRODLA.txt). Jeden rysunek to jeden słupek: znak i ewentualna tabliczka.
 const ZNAKI={
- ddr:[svg(100,'Znak: biały rower na niebieskim kole',kolo+rower(50,50,1.250)),'C-13'],
- cpr:[svg(100,'Znak: pieszy i rower na niebieskim kole, przedzieleni poziomą kreską',kolo+pieszy(47,29,.78)+'<path d="M6 51H94" stroke="#fff" stroke-width="3"/>'+rower(50,70,.8)),'C-13/C-16'],
- chodnik:[svg(140,'Znak: piesi na niebieskim kole, pod nim tabliczka „Nie dotyczy” z rowerem',kolo+pieszy(47,50,1.350)+tabliczka),'C-16 z tabliczką'],
- pas:[svg(100,'Symbol białego roweru namalowany na jezdni obok białej linii','<rect x="3" y="3" width="94" height="94" rx="8" fill="#59646b"/><path d="M16 8V92" stroke="#fff" stroke-width="5" stroke-dasharray="16 10"/>'+rower(58,50,1.050)),'P-23 na jezdni'],
- kontra:[svg(140,'Znak: zakaz wjazdu, pod nim tabliczka „Nie dotyczy” z rowerem','<circle cx="50" cy="50" r="47" fill="#c8202c" stroke="#fff" stroke-width="2"/><rect x="17" y="41" width="66" height="18" fill="#fff"/>'+tabliczka),'B-2 z tabliczką']
+ 'C-13':{pliki:['c-13'],opis:'Biały rower na niebieskim kole'},
+ 'C-13/C-16':{pliki:['c-13-c-16-pozioma'],opis:'Pieszy nad rowerem, przedzieleni poziomą kreską'},
+ 'C-13/C-16 obok siebie':{pliki:['c-13-c-16-pionowa'],opis:'Rower i pieszy obok siebie, przedzieleni pionową kreską'},
+ 'C-16 z tabliczką':{pliki:['c-16','nie-dotyczy-rowerow'],opis:'Piesi na niebieskim kole, niżej tabliczka „Nie dotyczy” z rowerem'},
+ 'B-2 z tabliczką':{pliki:['b-2','nie-dotyczy-rowerow'],opis:'Zakaz wjazdu, niżej tabliczka „Nie dotyczy” z rowerem'},
+ 'P-23 na jezdni':{pliki:['p-23'],opis:'Biały symbol roweru namalowany na jezdni'}
 };
+// Standardy rowerowe Krakowa: rozdział właściwy dla typu infrastruktury.
+const STANDARDY='https://rowerowy.otwartyplan.org/standardy-rowerowe-miasta-krakowa/';
 
 const OBOWIAZEK='Jeśli prowadzi w Twoim kierunku, masz obowiązek z niej korzystać.';
 const TYPY={
- ddr:{nazwa:'Droga dla rowerów',kolor:NIEBIESKI,linia:'solid',znak:'ddr',data:'Oddany do użytkowania',
+ ddr:{nazwa:'Droga dla rowerów',kolor:NIEBIESKI,linia:'solid',znaki:['C-13','C-13/C-16 obok siebie'],standard:['06-drogi-dla-rowerow/index.html','Drogi dla rowerów'],data:'Oddany do użytkowania',
   opis:'Droga przeznaczona dla rowerów, oddzielona od jezdni. W skrócie DDR.',
-  teren:'Szukaj okrągłego, niebieskiego znaku z białym rowerem. Na nawierzchni często jest też namalowany biały symbol roweru.',
+  teren:['Szukaj okrągłego, niebieskiego znaku z białym rowerem. Często obok pieszych oddzielonych białą ',['pionową'],' kreską. Na nawierzchni powinien być także namalowany biały symbol roweru.'],
   zasady:['Jedź prawą stroną i wyprzedzaj z lewej.',OBOWIAZEK,'Gdy zjeżdżasz z niej na jezdnię, włączasz się do ruchu, więc ustąp pierwszeństwa.']},
- cpr:{nazwa:'Droga dla pieszych i rowerów',kolor:NIEBIESKI,linia:'dashed',znak:'cpr',data:'Oddany do użytkowania',
+ cpr:{nazwa:'Droga dla pieszych i rowerów',kolor:NIEBIESKI,linia:'dashed',znaki:['C-13/C-16'],standard:['06-drogi-dla-rowerow/06-04-drogi-dla-rowerow-i-pieszych.html','Drogi dla rowerów i pieszych'],data:'Oddany do użytkowania',
   opis:'Wspólna przestrzeń: piesi i rowerzyści korzystają z całej szerokości drogi.',
-  teren:'Na niebieskim, okrągłym znaku są pieszy i rower, przedzieleni poziomą kreską.',
+  teren:['Na niebieskim, okrągłym znaku są pieszy i rower, przedzieleni białą ',['poziomą'],' kreską.'],
   zasady:['Pieszy ma tu pierwszeństwo. Zachowaj szczególną ostrożność.','Zwolnij przy mijaniu i zostaw pieszym miejsce.',OBOWIAZEK]},
- c16t22:{nazwa:'Chodnik, po którym można jechać rowerem',kolor:NIEBIESKI,linia:'dotted',znak:'chodnik',data:'Wyznaczony',
+ c16t22:{nazwa:'Chodnik, po którym można jechać rowerem',kolor:NIEBIESKI,linia:'dotted',znaki:['C-16 z tabliczką'],standard:['04-ruch-rowerowy-w-jezdni-na-zasadach/index.html','Ruch rowerowy na zasadach ogólnych'],data:'Wyznaczony',
   opis:'Droga dla pieszych, na którą znak wpuszcza także rowery. Możesz z niej skorzystać, ale nie musisz.',
   teren:'Pod niebieskim znakiem z pieszymi jest tabliczka „Nie dotyczy” z symbolem roweru.',
   zasady:['Jesteś gościem: ustępuj pieszym pierwszeństwa.','Jedź powoli, w tempie zbliżonym do pieszego.']},
- pord:{nazwa:'Chodnik przy szybkiej ulicy',kolor:NIEBIESKI,linia:'dotted',data:'Dopuszczony dla rowerów',
+ pord:{nazwa:'Chodnik przy szybkiej ulicy',kolor:NIEBIESKI,linia:'dotted',data:'Dopuszczony dla rowerów',standard:['','Spis treści'],
   opis:'Przepisy pozwalają jechać tu rowerem, bo na jezdni wolno jechać szybciej niż 50 km/h, chodnik ma co najmniej 2 m szerokości i brakuje drogi lub pasa dla rowerów.',
   teren:'Zwykle nie ma tu znaku dla rowerów. Zezwolenie wynika z samych przepisów.',
   zasady:['Jedź powoli, w tempie zbliżonym do pieszego.','Ustępuj pieszym pierwszeństwa i nie utrudniaj im ruchu.']},
- pas:{nazwa:'Pas ruchu dla rowerów',kolor:ZIELONY,linia:'solid',znak:'pas',data:'Wyznaczony',
+ pas:{nazwa:'Pas ruchu dla rowerów',kolor:ZIELONY,linia:'solid',znaki:['P-23 na jezdni'],standard:['05-pasy-ruchu-dla-rowerow/index.html','Pasy ruchu dla rowerów'],data:'Wyznaczony',
   opis:'Część jezdni wydzielona linią i przeznaczona dla rowerów.',
   teren:'Na jezdni jest linia i biały symbol roweru, czasem także czerwona nawierzchnia.',
   zasady:['Jedź w tym samym kierunku co samochody na sąsiednim pasie.','Jeśli pas prowadzi w Twoim kierunku, masz obowiązek z niego korzystać.','Uważaj na otwierane drzwi zaparkowanych samochodów.']},
- kontrapas:{nazwa:'Kontrapas rowerowy',kolor:ZIELONY,linia:'dashed',znak:'kontra',data:'Wyznaczony',
+ kontrapas:{nazwa:'Kontrapas rowerowy',kolor:ZIELONY,linia:'dashed',znaki:['B-2 z tabliczką'],standard:['05-pasy-ruchu-dla-rowerow/05-03-kontrapasy.html','Kontrapasy'],data:'Wyznaczony',
   opis:'Pas dla rowerów na ulicy jednokierunkowej, prowadzący w stronę przeciwną do ruchu samochodów.',
   teren:'Przy wjeździe „pod prąd” pod znakiem zakazu wjazdu jest tabliczka „Nie dotyczy” z rowerem, a na jezdni wydzielony pas.',
   zasady:['Kontrapasem jedź tylko pod prąd ruchu samochodów.','Jadąc zgodnie z kierunkiem ulicy, korzystaj z jezdni.','Uważaj na skrzyżowaniach: nie każdy spodziewa się roweru z tej strony.']},
- kontraruch:{nazwa:'Kontraruch rowerowy',kolor:ZIELONY,linia:'dashed',znak:'kontra',data:'Wprowadzony',
+ kontraruch:{nazwa:'Kontraruch rowerowy',kolor:ZIELONY,linia:'dashed',znaki:['B-2 z tabliczką'],standard:['04-ruch-rowerowy-w-jezdni-na-zasadach/04-02-dwukierunkowy-ruch-rowerow-w-ulicach.html','Dwukierunkowy ruch rowerów w ulicach jednokierunkowych'],data:'Wprowadzony',
   opis:'Ulica jednokierunkowa dla samochodów, a dwukierunkowa dla rowerów. Nie ma tu osobnego pasa.',
   teren:'Pod znakiem zakazu wjazdu jest tabliczka „Nie dotyczy” z rowerem. Na drugim końcu ulicy taka sama tabliczka wisi pod znakiem drogi jednokierunkowej.',
   zasady:['Trzymaj się prawej strony, także gdy jedziesz pod prąd samochodów.','Przy mijaniu zwolnij, bo ulica bywa wąska.','Uważaj na skrzyżowaniach: nie każdy spodziewa się roweru z tej strony.']},
- suggestion:{nazwa:'Sugerowana trasa',kolor:CZERWONY,linia:'dotted',
+ suggestion:{nazwa:'Sugerowana trasa',kolor:CZERWONY,linia:'dotted',standard:['04-ruch-rowerowy-w-jezdni-na-zasadach/index.html','Ruch rowerowy w jezdni na zasadach ogólnych'],
   opis:'Połączenie w ruchu ogólnym, które podpowiada DaRoPlan. Nie ma tu osobnej infrastruktury rowerowej.',
   teren:'Nie szukaj znaków rowerowych. To wskazówka na mapie, a nie oznakowany szlak.',
   zasady:['Jedź jezdnią, blisko prawej krawędzi.','Obowiązują Cię te same znaki co kierowców.']}
@@ -59,8 +57,8 @@ const TYPY={
 const BUDOWA={nazwa:'W budowie lub w przygotowaniu',kolor:POMARANCZ,linia:'dashed',
  opis:'Ten odcinek jest planowany, przygotowywany albo budowany. Może być jeszcze nieprzejezdny.'};
 const PUNKTY={
- stojaki:{nazwa:'Stojaki rowerowe',kolor:'#0071ac',jednostki:['stojak','stojaki','stojaków'],opis:'Miejsce, w którym przypniesz rower. Najbezpieczniej przypiąć do stojaka ramę, a nie samo koło.'},
- shelters:{nazwa:'Wiata rowerowa',kolor:'#c026d3',opis:'Zadaszone miejsce na rower, dobre na dłuższy postój i na deszcz.'},
+ stojaki:{nazwa:'Stojaki rowerowe',standard:['09-parkingi-stojaki-dla-rowerow.html','Parkingi dla rowerów'],kolor:'#0071ac',jednostki:['stojak','stojaki','stojaków'],opis:'Miejsce, w którym przypniesz rower. Najbezpieczniej przypiąć do stojaka ramę, a nie samo koło.'},
+ shelters:{nazwa:'Wiata rowerowa',standard:['09-parkingi-stojaki-dla-rowerow.html','Parkingi dla rowerów'],kolor:'#c026d3',opis:'Zadaszone miejsce na rower, dobre na dłuższy postój i na deszcz.'},
  supports:{nazwa:'Podpórka dla rowerzystów',kolor:'#00a676',jednostki:['podpórka','podpórki','podpórek'],opis:'Barierka przy światłach. Oprzyj na niej rękę lub nogę i czekaj na zielone bez zsiadania z roweru.'},
  repairs:{nazwa:'Stacja naprawy rowerów',kolor:'#0e81a6',opis:'Samoobsługowe miejsce, w którym dopompujesz koło lub zrobisz drobną naprawę.'}
 };
@@ -109,7 +107,7 @@ function naglowek(typ,tytul,punkt){
  probka.setAttribute('aria-hidden','true');
  if(punkt)probka.style.background=typ.kolor;else{probka.style.borderTopColor=typ.kolor;probka.style.borderTopStyle=typ.linia}
  kafelek.append(probka,el('span','',tytul===typ.nazwa?'Bez nazwy na mapie':typ.nazwa));
- return [kafelek,el('h2','dp-obj-title',tytul)];
+ return [el('h2','dp-obj-title',tytul),kafelek];
 }
 function fakty(wiersze){
  const lista=el('dl','dp-obj-facts');
@@ -125,18 +123,30 @@ function wiedza(typ,tytulOpisu){
  if(typ.teren){
   s.append(el('h3','','Jak to poznasz na ulicy'));
   const w=el('div','dp-obj-sign');
-  if(typ.znak){
-   const f=el('figure');
-   const obraz=el('div');obraz.innerHTML=ZNAKI[typ.znak][0]; // stały rysunek z tego pliku, nie dane z mapy
-   f.append(obraz,el('figcaption','',ZNAKI[typ.znak][1]));w.append(f);
+  if(typ.znaki){
+   const grupa=el('div','dp-obj-signs');
+   for(const nazwa of typ.znaki){
+    const f=el('figure');
+    ZNAKI[nazwa].pliki.forEach((plik,i)=>{const img=el('img');img.src=`assets/znaki/${plik}.svg`;img.alt=i?'':ZNAKI[nazwa].opis;f.append(img)});
+    f.append(el('figcaption','',nazwa));grupa.append(f);
+   }
+   w.append(grupa);
   }
-  w.append(el('p','',typ.teren));s.append(w);
+  const opis=el('p');
+  for(const c of [].concat(typ.teren))opis.append(Array.isArray(c)?el('strong','',c[0]):c);
+  w.append(opis);s.append(w);
  }
  if(typ.zasady){
   s.append(el('h3','','Jak jechać'));
   const u=el('ul');for(const z of typ.zasady)u.append(el('li','',z));s.append(u);
  }
  return s;
+}
+function standard(typ){
+ if(!typ.standard)return [];
+ const a=el('a','action',`Standardy rowerowe Krakowa: ${typ.standard[1]} →`);
+ a.href=STANDARDY+typ.standard[0];a.target='_blank';a.rel='noopener';
+ return [a];
 }
 
 function widokOdcinka(p){
@@ -161,6 +171,7 @@ function widokOdcinka(p){
  if(f)root.append(f);
  root.append(wiedza(typ,planowany?'Co to znaczy':'Co to jest'));
  if(uwaga&&!przejazd&&!jednokier&&!/^kontraruch$/i.test(uwaga))root.append(el('p','dp-obj-note','Uwaga do odcinka: '+uwaga));
+ root.append(...standard(planowany?TYPY[kat.replace(/-?p$/,'')]:typ));
  return root;
 }
 function widokPunktu(grupa,p){
@@ -171,7 +182,7 @@ function widokPunktu(grupa,p){
   ['Opis',duza(czysty(p.opis))]
  ]);
  if(f)root.append(f);
- root.append(wiedza(typ,'Do czego służy'),el('p','source-credit','Źródło: Zarząd Transportu Publicznego w Krakowie'));
+ root.append(wiedza(typ,'Do czego służy'),...standard(typ),el('p','source-credit','Źródło: Zarząd Transportu Publicznego w Krakowie'));
  return root;
 }
 // Zwraca gotowy element albo null, gdy słownik nie zna obiektu (wtedy zostaje panel ogólny).

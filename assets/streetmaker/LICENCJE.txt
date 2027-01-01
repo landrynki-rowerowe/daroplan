@@ -1,0 +1,3 @@
+Ikony z projektu Street Maker, https://github.com/mverdier/StreetMaker, licencja MIT, (c) 2026 Martin Verdier.
+bicycle_logo_svgrepo.svg: SVG Repo, licencja MIT.
+traffic_light_wikimedia.svg: Wikimedia Commons, Traffic_lights_yellow.svg, CC BY-SA 2.5.
