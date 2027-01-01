@@ -23,14 +23,22 @@
 
 /* Paczuszki jako nieruchome punkty wejściowe na mapie, oddzielone od animowanych przejazdów. */
 .dp-landrynki-package-pin{
- display:grid;place-items:center;width:44px;height:44px;padding:0;overflow:hidden;
- background:#c92626;border:2px solid #fff;border-radius:50%;box-shadow:0 2px 9px #1118;
- cursor:pointer;transition:transform .15s ease;
+ cursor:pointer;
 }
-.dp-landrynki-package-avatar{
- display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;
+.dp-landrynki-package-pin,.dp-pin.dp-pin-landrynka{
+ width:44px;height:44px;padding:0;overflow:hidden;
+ background:#fff;border:2px solid #24525c;border-radius:50%;box-shadow:0 2px 9px #1118;
 }
-.dp-landrynki-package-pin:hover{transform:scale(1.13)}
+.dp-landrynki-package-pin:hover,.dp-pin.dp-pin-landrynka:hover,.dp-pin.dp-pin-landrynka.is-hot{box-shadow:0 0 0 4px #ffd34d,0 2px 9px #1118}
+.dp-landrynki-package-pin i,.dp-pin-landrynka i{
+ position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px;border-radius:50%;pointer-events:none;
+ animation:dp-landrynka 2.7s linear infinite;
+}
+.dp-landrynki-package-pin i:nth-child(1),.dp-pin-landrynka i:nth-child(1){--x:26px;--y:-5px;--stop:10px,-2px;background:#e34c54}
+.dp-landrynki-package-pin i:nth-child(2),.dp-pin-landrynka i:nth-child(2){--x:-15px;--y:-22px;--stop:-6px,-9px;background:#2878d0;animation-delay:-.9s}
+.dp-landrynki-package-pin i:nth-child(3),.dp-pin-landrynka i:nth-child(3){--x:-17px;--y:20px;--stop:-5px,9px;background:#f0a818;animation-delay:-1.8s}
+@keyframes dp-landrynka{from{transform:translate(calc(var(--x)*-1),calc(var(--y)*-1))}to{transform:translate(var(--x),var(--y))}}
+@media(prefers-reduced-motion:reduce){.dp-landrynki-package-pin i,.dp-pin-landrynka i{animation:none;transform:translate(var(--stop))}}
 .dp-landrynki-package-pin:focus-visible{outline:3px solid #2177e5;outline-offset:3px}
 .dp-landrynki-package-pin[hidden]{display:none}
 

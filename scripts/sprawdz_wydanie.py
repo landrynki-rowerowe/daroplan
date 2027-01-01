@@ -78,9 +78,9 @@ def main():
 
     index = (paczka / 'index.html').read_bytes()
     sprawdz('strona', plik('', index))
-    # Wszystkie własne pliki, do których odwołuje się strona, oraz awatar Landrynek.
+    # Wszystkie własne pliki, do których odwołuje się strona, oraz styl warstw.
     odwolania = {m.split('?')[0] for m in re.findall(r'(?:src|href)="([^":]+)"', index.decode('utf-8'))}
-    odwolania |= {'assets/landrynki-avatar.jpg', 'data/studio-layers.json'}
+    odwolania |= {'data/studio-layers.json'}
     for sciezka in sorted(odwolania):
         if (paczka / sciezka).is_file():
             sprawdz(sciezka, plik(sciezka, (paczka / sciezka).read_bytes()))

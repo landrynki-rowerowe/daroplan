@@ -95,6 +95,7 @@ function naMapie(gotowe){
   klucz=nowy;for(const z of znaczniki)z.marker.remove();
   znaczniki=wpisy.map(w=>{
    const b=el('button','dp-pin dp-pin-'+w.rodzaj);b.type='button';b.title=w.tytul;b.setAttribute('aria-label',RODZAJE[w.rodzaj]+': '+w.tytul);
+   if(w.rodzaj==='landrynka')b.append(...window.DPLandrynki.kropki());
    b.onclick=e=>{e.stopPropagation();otworz(w)};
    return {klucz:kluczWpisu(w),marker:new mapboxgl.Marker({element:b}).setLngLat(w.punkt).addTo(map)};
   });

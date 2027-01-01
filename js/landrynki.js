@@ -66,6 +66,9 @@ function exitLandrynki(){
  deactivate();onExit?.();
  if(had)document.querySelector('.bottom-nav button[data-mode="historia"]')?.focus({preventScroll:true});
 }
+// Znak Landrynek na mapie: trzy kropki jadące w przecinających się kierunkach (css/landrynki.css).
+// Awatar to znak całego profilu na X, YouTube i Instagramie, także wpisów DASIE.
+const kropki=()=>[1,2,3].map(()=>el('i'));
 function removeRouteMarkers(){cancelAnimationFrame(frame);frame=0;last=0;for(const obj of items)obj.marker.remove();items=[];active=false;selected=null;packageData=null;}
 function syncPins(){for(const item of packagePins)item.marker.getElement().hidden=view==='closed'||(view==='package'&&packageData?.id===item.id);}
 function onPanelHide(){
@@ -204,7 +207,7 @@ function addPackagePinAt(id,center,label){
  if(view==='closed'||packagePins.some(p=>p.id===id))return;
  const data={id};
  const button=el('button','dp-landrynki-package-pin');
- const avatar=el('img','dp-landrynki-package-avatar');avatar.src='assets/landrynki-avatar.jpg';avatar.alt='';avatar.width=44;avatar.height=44;avatar.draggable=false;button.append(avatar);
+ button.append(...kropki());
  button.type='button';button.title='Landrynki: '+label;button.setAttribute('aria-label','Otwórz paczuszkę Landrynek: '+label);
  button.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open(data.id)});
  const marker=new mapboxgl.Marker({element:button,anchor:'bottom'}).setLngLat(center).addTo(map);
@@ -246,5 +249,5 @@ async function choose(){
   showMessage({title:'Landrynki Rowerowe',text:'Nie udało się wczytać Landrynek. Sprawdź połączenie z internetem i spróbuj ponownie.',...back,retry:choose});
  }
 }
-window.DPLandrynki=Object.freeze({init(m,renderPanel,exitCallback){map=m;show=(title,node)=>keepFocus(()=>renderPanel(title,node));onExit=exitCallback},choose,open,deactivate,onPanelHide,showCurrent,refreshOpacity,isActive:()=>view!=='closed'});
+window.DPLandrynki=Object.freeze({kropki,init(m,renderPanel,exitCallback){map=m;show=(title,node)=>keepFocus(()=>renderPanel(title,node));onExit=exitCallback},choose,open,deactivate,onPanelHide,showCurrent,refreshOpacity,isActive:()=>view!=='closed'});
 })();
