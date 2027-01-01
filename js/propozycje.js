@@ -109,7 +109,7 @@ function otworz(id,{kadruj=true,nr=0}={}){
  const p=dane?.propozycje.find(x=>x.id===id);if(!p)return;
  const nowa=otwarta!==id;otwarta=id;zaznaczony=nr;if(nowa)ukryte=false;
  const root=el('div','dp-prop');
- root.append(przycisk('dp-prop-back','← Wszystkie propozycje',()=>{otwarta=null;zaznaczony=0;ukryte=false;odswiez();lista()}));
+ root.append(przycisk('dp-prop-back','← STORY',()=>{otwarta=null;zaznaczony=0;ukryte=false;odswiez();lista()}));
  root.append(el('div','dp-prop-tag','Propozycja, nie plan miasta'),el('h2','dp-obj-title',p.tytul),el('p','',p.opis));
  const przel=el('div','dp-prop-switch');przel.setAttribute('role','group');przel.setAttribute('aria-label','Porównanie');
  for(const [tekst,u] of [['Propozycja',false],['Dziś',true]]){
@@ -152,14 +152,7 @@ function klik(f){
  if(p.rodzaj==='znacznik')otworz(p.propozycja);
  else otworz(p.propozycja,{kadruj:false,nr:p.nr||0});
 }
-// Lista propozycji pod przełącznikiem warstwy w module Więcej.
-function spis(){
- const box=el('div','dp-prop-list');
- const wypelnij=()=>{for(const p of dane.propozycje)box.append(przycisk('dp-prop-link',p.tytul+' →',()=>otworz(p.id)))};
- if(dane)wypelnij();
- else wczytaj().then(wypelnij).catch(()=>box.append(el('p','note','Nie udało się wczytać propozycji. Odśwież stronę.')));
- return box;
-}
-window.DPPropozycje={WARSTWA,zrodla,warstwy,zasil,widocznosc,klik,spis,
+window.DPPropozycje={WARSTWA,zrodla,warstwy,zasil,widocznosc,klik,wczytaj,otworz,
+ odslon:()=>otworz(otwarta,{kadruj:false,nr:zaznaczony}),
  init(m,opcje){map=m;pokaz=opcje;lista=opcje.lista}};
 })();

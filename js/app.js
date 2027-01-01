@@ -16,6 +16,40 @@ let panelCameraWidth=0,lastCameraBottom=0;
 const mobileSheet = {state:'hidden',dragging:false,startY:0,startHeight:0,moved:false};
 // Pamięć przewinięcia aktywnej Opowieści tylko na czas ukrycia panelu.
 let hiddenStoryScroll=null;
+// Otwarty wpis STORY (propozycja albo DASIE) i przewinięcie listy wpisów, do której wracamy.
+let storyItem=null,feedScroll=null;
+const panelHidden=()=>ui.panel.classList.contains('hidden')||(isMobileSheet()&&mobileSheet.state==='hidden');
+function rememberFeedScroll(){if(!ui.menu.classList.contains('hidden'))feedScroll={menu:ui.menu.scrollTop,panel:ui.panel.scrollTop}}
+// show(true) przy otwarciu wpisu; show(false) przy odsłonięciu schowanego panelu, bez ruszania mapy.
+function openStoryItem(kind,show){
+ rememberFeedScroll();storyItem={kind,show};
+ // Rysunki propozycji są na mapie tylko wtedy, gdy propozycja jest otwarta.
+ if(kind==='propozycja')selection.add('propozycje');else selection.delete('propozycje');
+ syncVisibility();show(true);ui.content.scrollTop=0;ui.panel.scrollTop=0;updateShareURL();
+}
+function closeStoryItem(){
+ const had=storyItem;storyItem=null;
+ if(had||selection.has('propozycje')){selection.delete('propozycje');syncVisibility();updateShareURL()}
+ if(feedScroll){const s=feedScroll;requestAnimationFrame(()=>{if(storyItem||mode!=='historia')return;ui.menu.scrollTop=s.menu;ui.panel.scrollTop=s.panel})}
+ feedScroll=null;
+}
+function backToFeed(){clearFeatureHighlight();closeStoryItem();renderControls();openPanel('layers')}
+function storyBackButton(){const b=textNode('button','← STORY','dp-story-back');b.type='button';b.onclick=backToFeed;return b}
+function openStoryPost(w){
+ if(w.rodzaj==='propozycja')openStoryItem('propozycja',first=>first?window.DPPropozycje.otworz(w.id):window.DPPropozycje.odslon());
+ else if(w.rodzaj==='landrynka'){rememberFeedScroll();storyItem=null;activateLandrynkiOverlay();window.DPLandrynki.open(w.id,{fromFeed:true})}
+ else openStoryItem('dasie',first=>{if(!highlightDasieGroup(w.feature,first))highlightFeature(w.feature);showDasieMaterials([w.feature],w.tytul)});
+}
+// Kadr na znaczniki pierwszych wpisów, w widocznej części mapy obok panelu.
+function frameStoryPoints(points){
+ const merc=([x,y])=>[x/360,-Math.log(Math.tan(Math.PI/4+y*Math.PI/360))/(2*Math.PI)];
+ const b=points.reduce((a,p)=>a.extend(p),new mapboxgl.LngLatBounds(points[0],points[0]));
+ const [x0,y0]=merc([b.getWest(),b.getNorth()]),[x1,y1]=merc([b.getEast(),b.getSouth()]);
+ const sheet=isMobileSheet()&&!panelHidden()?mobileSheetHeight():0,canvas=map.getCanvas();
+ const w=Math.max(120,canvas.clientWidth-panelPadding().right-130),h=Math.max(120,canvas.clientHeight-sheet-190);
+ const zoom=Math.min(14,Math.log2(Math.min(w/(512*Math.max(x1-x0,1e-9)),h/(512*Math.max(y1-y0,1e-9)))));
+ map.easeTo({center:b.getCenter(),zoom,bearing:0,pitch:0,padding:panelPadding(),duration:600});
+}
 function rememberStoryScroll(){
  if(!window.DPNarratives?.active())return;
  hiddenStoryScroll={content:ui.content.scrollTop,panel:ui.panel.scrollTop};
@@ -356,7 +390,7 @@ async function loadDasieCms(){
   if(map?.isStyleLoaded()){installDasieCmsLayers();syncVisibility();window.DPNarratives?.restore();}
   console.info('[DASIE CMS] Wczytano geometrii:',fc.features.length);
  }catch(err){dasieCmsError=String(err.message||err);dasieCmsData=null;console.warn('[DASIE CMS] Błąd danych:',err);toast('Nie udało się pobrać DASIE z CMS');}
- finally{dasieCmsLoading=false;if(mode==='historia')renderControls()}
+ finally{dasieCmsLoading=false;window.DPStory?.dasie(dasieCmsData);if(mode==='historia')renderControls()}
 }
 function restoreThematicLayers(){
  // getStyle() serializuje styl i rzuca wyjątek, zanim Mapbox zakończy ładowanie.
@@ -587,6 +621,7 @@ function syncVisibility(){
    map.setLayoutProperty(id,'visibility',blocked?'none':visible?'visible':'none');
  }
  window.DPPropozycje?.widocznosc(selection.has('propozycje'));
+ window.DPStory?.widocznosc(mode==='historia'&&!storyItem&&!landrynkiOverlayActive&&!window.DPNarratives?.active());
  // Obrysy linii na podkładzie satelitarnym powstają dynamicznie; ustawiamy ich
  // przezroczystość dopiero po odtworzeniu/utworzeniu ich przez Mapbox.
  applySatelliteContrast();
@@ -648,7 +683,7 @@ function setupBaseControl(){
 }
 
 function textNode(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
-function openPanel(section){ui.panel.classList.toggle('welcome-view',false);ui.panel.classList.remove('hidden');ui.panel.classList.remove('expanded');$('panelExpand').setAttribute('aria-expanded','false');ui.menu.classList.toggle('hidden',section!=='layers');ui.content.classList.toggle('hidden',section==='layers');document.body.classList.add('panel-open');$('layersBtn').setAttribute('aria-expanded','true');updatePanelTab();if(isMobileSheet())setMobileSheet('half');else updatePanelCamera();}
+function openPanel(section){if(section==='layers'&&mode==='historia')closeStoryItem();ui.panel.classList.toggle('welcome-view',false);ui.panel.classList.remove('hidden');ui.panel.classList.remove('expanded');$('panelExpand').setAttribute('aria-expanded','false');ui.menu.classList.toggle('hidden',section!=='layers');ui.content.classList.toggle('hidden',section==='layers');document.body.classList.add('panel-open');$('layersBtn').setAttribute('aria-expanded','true');updatePanelTab();if(isMobileSheet())setMobileSheet('half');else updatePanelCamera();}
 function updatePanelTab(){
  const btn=$('layersBtn');if(!btn)return;
  const opened=!ui.panel.classList.contains('hidden');
@@ -814,9 +849,12 @@ function dasieMaterialsView(features){
  return {node:container,activate:()=>{for(const [id,elem] of embeds)renderTweet(id,elem)}};
 }
 function showDasieGeometry(feature,label){
- const view=dasieMaterialsView(dasieRelatedEntries(feature));
+ showDasieMaterials(dasieRelatedEntries(feature),label);
+}
+function showDasieMaterials(features,label){
+ const view=dasieMaterialsView(features);
  // W panelu wystarczy nazwa obiektu i materiały. Nie powtarzamy tytułów, liczników ani linków nad osadzonym X.
- ui.content.replaceChildren(textNode('h2',label),view.node);
+ ui.content.replaceChildren(...(mode==='historia'?[storyBackButton()]:[]),textNode('h2',label),view.node);
  openPanel('content');
  view.activate();
 }
@@ -828,7 +866,7 @@ function storyDasieMaterials(ids){
  return dasieMaterialsView(features);
 }
 
-function selectedFeature(e){const f=e.features?.find(x=>layerIndex.has(x.layer.id));if(!f)return;const group=layerIndex.get(f.layer.id);if(group==='propozycje'){window.DPPropozycje.klik(f);return;}if(group==='counters'&&window.DPRuch?.visible()){window.DPRuch.clickFeature(f);return;}if(group==='sim'){
+function selectedFeature(e){const f=e.features?.find(x=>layerIndex.has(x.layer.id));if(!f)return;const group=layerIndex.get(f.layer.id);if(group==='propozycje'){if(mode==='historia'&&storyItem?.kind!=='propozycja'){rememberFeedScroll();storyItem={kind:'propozycja',show:()=>window.DPPropozycje.odslon()};}window.DPPropozycje.klik(f);return;}if(group==='counters'&&window.DPRuch?.visible()){window.DPRuch.clickFeature(f);return;}if(group==='sim'){
  if(!highlightSimRoute(f))highlightFeature(f);
 }else if(group==='study'){
  if(!highlightStudyRoute(f))highlightFeature(f);
@@ -843,7 +881,7 @@ function selectedFeature(e){const f=e.features?.find(x=>layerIndex.has(x.layer.i
  // INFRA: opis ze słownika zamiast surowych pól (js/infra-slownik.js).
  const infraView=window.DPInfraSlownik?.view(group,p);
  if(infraView){ui.content.replaceChildren(infraView);openPanel('content');return;}
- const label=p.name||p.nazwa||p.title||p.NAZWA||layerGroups.find(x=>x.id===group)?.title||'Obiekt na mapie';const extra=document.createElement('div');if(group==='counters')extra.append(link('Pełne analizy pomiarów →',cfg.analysisUrl));if(group==='infra'||group==='construction')extra.append(link('Statystyki infrastruktury →',cfg.infrastructureUrl));if(group==='dasie'){showDasieGeometry(f,label);return;}showPanel(label,layerGroups.find(x=>x.id===group)?.title||'Mapa',p,extra);}
+ const label=p.name||p.nazwa||p.title||p.NAZWA||layerGroups.find(x=>x.id===group)?.title||'Obiekt na mapie';const extra=document.createElement('div');if(group==='counters')extra.append(link('Pełne analizy pomiarów →',cfg.analysisUrl));if(group==='infra'||group==='construction')extra.append(link('Statystyki infrastruktury →',cfg.infrastructureUrl));if(group==='dasie'){if(mode==='historia')openStoryItem('dasie',()=>{if(!activeFeature)highlightDasieGroup(f,false);showDasieGeometry(f,label)});else showDasieGeometry(f,label);return;}showPanel(label,layerGroups.find(x=>x.id===group)?.title||'Mapa',p,extra);}
 
 // Skrypt osadzeń X ładujemy dopiero przy pierwszym wpisie, a nie każdemu odwiedzającemu przy starcie.
 let twitterWidgetsRequested=false;
@@ -893,18 +931,18 @@ function attachClicks(){map.on('click',e=>{if(window.DPNarratives?.active())retu
 const moduleLayerIds={
  infra:['infra','suggestions','construction','ddr','cpr','allowed','pas','contra','stojaki','shelters','supports','repairs'],
  ruch:['counters'],
- historia:['dasie','construction'],
+ historia:['propozycje','dasie','construction'],
  trasy:['velo','velo-ddr','velo-droga','velo-inna','velo-budowa','velo-plan','velo-nieokreslone','velo-objazdy','sim','study'],
- wiecej:['propozycje','audyty','crossings','tempoLines','tempo20','residences']
+ wiecej:['audyty','crossings','tempoLines','tempo20','residences']
 };
-// Propozycje FOP są ukryte na produkcji do czasu decyzji właściciela (config.js). Podgląd: ?propozycje=1.
+// Propozycje FOP otwiera się z listy wpisów w STORY. Są ukryte na produkcji do czasu decyzji właściciela (config.js). Podgląd: ?propozycje=1.
 if(!cfg.propozycje&&!new URLSearchParams(location.search).has('propozycje')&&!location.pathname.startsWith('/mapa-dev/')){
- window.DPPropozycje=undefined;moduleLayerIds.wiecej=moduleLayerIds.wiecej.filter(id=>id!=='propozycje');
+ window.DPPropozycje=undefined;moduleLayerIds.historia=moduleLayerIds.historia.filter(id=>id!=='propozycje');
 }
 const moduleTitles={infra:'INFRAstruktura',ruch:'Ruch',historia:'STORY',trasy:'Trasy',wiecej:'Więcej'};
 const defaults={
  infra:['infra','suggestions','construction','ddr','cpr','allowed','pas','contra'],
- ruch:['counters'],historia:['dasie'],trasy:['velo','velo-ddr','velo-droga','velo-inna','velo-budowa','velo-plan','velo-nieokreslone'],wiecej:['audyty']
+ ruch:['counters'],historia:[],trasy:['velo','velo-ddr','velo-droga','velo-inna','velo-budowa','velo-plan','velo-nieokreslone'],wiecej:['audyty']
 };
 const moduleStates={};
 // Kamera zapamiętywana osobno dla każdego modułu (wyłącznie na czas tej wizyty).
@@ -970,17 +1008,17 @@ function restoreSharedView(){
  const params=new URLSearchParams(location.search);
  const incomingMode=params.get('m');
  if(incomingMode&&Object.hasOwn(moduleLayerIds,incomingMode))mode=incomingMode;
- if(entryOpensLandrynki){
-  mode='historia';
-  // Krótki adres bez listy warstw: domyślny zestaw STORY, jak po kliknięciu w menu.
-  if(!params.has('l')){selection.clear();for(const id of moduleStates.historia||defaults.historia)selection.add(id);}
- }
+ if(entryOpensLandrynki)mode='historia';
+ // Krótki adres bez listy warstw: domyślny zestaw modułu, jak po kliknięciu w menu.
+ if(!params.has('l')&&mode!=='infra'){selection.clear();for(const id of defaults[mode])selection.add(id);}
  if(params.has('l')){
   const raw=params.get('l');
   // Obsługa obu formatów: nowy krótki 1.xxxxxxx oraz wcześniejsze linki z listą.
   const saved=/^[12]\./.test(raw)?decodeCompactLayers(raw):raw.split(',').filter(id=>urlLayerIds.has(id));
   if(saved!==null){
    selection.clear();for(const id of saved)selection.add(id);
+   // Propozycje były do 1.01.2027 w module Więcej; stare linki prowadzą teraz do STORY.
+   if(mode==='wiecej'&&selection.has('propozycje'))mode='historia';
   }
   // Nakładki spoza wybranego modułu muszą pozostać aktywne przy przełączaniu.
   selectedAddons.clear();for(const id of addonLayers)if(selection.has(id)&&!moduleLayerIds[mode].includes(id))selectedAddons.add(id);
@@ -1015,6 +1053,9 @@ function configureModes(next,{restoreCamera=true}={}){
  // Ponowne wybranie STORY przy schowanym panelu odsłania bieżący widok Landrynek (DEC-070).
  // Na telefonie arkusz chowa się bez klasy hidden, dlatego warunek niżej działał tylko tam.
  if(next==='historia'&&next===mode&&landrynkiOverlayActive&&window.DPLandrynki?.showCurrent?.())return;
+ // To samo dotyczy otwartego wpisu STORY; przy otwartym panelu przycisk wraca do listy wpisów.
+ if(next==='historia'&&next===mode&&storyItem&&panelHidden()){storyItem.show(false);return;}
+ if(next!==mode){storyItem=null;feedScroll=null;}
  if(window.DPNarratives?.active())window.DPNarratives.exit();
  if(next!=='ruch')window.DPRuch?.deactivate();if(next!=='historia'){
    window.DPLandrynki?.deactivate();landrynkiOverlayActive=false;
@@ -1028,7 +1069,11 @@ function configureModes(next,{restoreCamera=true}={}){
  // Granice pozostają widoczne niezależnie od ustawień.
  document.querySelectorAll('[data-mode]').forEach(el=>{const active=el.dataset.mode===next;el.classList.toggle('active',active);el.setAttribute('aria-pressed',String(active))});
  syncVisibility();renderControls();openPanel('layers');updateShareURL();
- if(restoreCamera)switchModuleCamera(next);
+ if(restoreCamera){
+  // Pierwsze wejście do STORY: kadr na znaczniki pierwszych wpisów zamiast stałego widoku startowego.
+  if(next==='historia'&&!moduleCameraViews.historia)window.DPStory?.kadruj();
+  else switchModuleCamera(next);
+ }
  if(next==='ruch')openRuchPanel();
 }
 
@@ -1045,8 +1090,11 @@ function activateLandrynkiOverlay(){
  syncVisibility();updateShareURL();
 }
 function openLandrynki(){if(window.DPNarratives?.active())window.DPNarratives.exit();activateLandrynkiOverlay();window.DPLandrynki?.choose();}
+let storyLayersOpen=false;
 function renderControls(){
- const box=$('layerControls');box.replaceChildren();const heading=ui.menu.querySelector('.section-head h2');if(heading)heading.textContent=moduleTitles[mode];
+ const controls=$('layerControls');controls.replaceChildren();ui.menu.classList.toggle('dp-menu-story',mode==='historia');
+ const box=mode==='historia'?document.createElement('details'):controls;
+ const heading=ui.menu.querySelector('.section-head h2');if(heading)heading.textContent=moduleTitles[mode];
  const row=(id,title,swatch)=>{const label=textNode('div','','layer-line'),input=document.createElement('input');input.type='checkbox';input.checked=selection.has(id);input.addEventListener('change',()=>{if(id==='dasie'&&landrynkiOverlayActive)exitLandrynkiToStory();if(id==='velo'){input.checked?enableVelo():disableVelo()}else{input.checked?selection.add(id):selection.delete(id)}if(addonLayers.includes(id)&&!input.checked)selectedAddons.delete(id);moduleStates[mode]=new Set([...selection].filter(key=>moduleLayerIds[mode].includes(key)));try{syncVisibility();renderControls();updateShareURL()}catch(e){console.error('[DaRoPlan] Nie udało się przełączyć warstwy',id,e);toast('Błąd przełączania warstwy — sprawdź konsolę')} });label.append(input);if(swatch)label.append(swatch);const name=textNode('span',title);name.style.cursor='pointer';name.addEventListener('click',()=>input.click());label.append(name);
   if(addonLayers.includes(id)){
    const pin=textNode('div','','dp-overlay-pin');
@@ -1067,7 +1115,7 @@ function renderControls(){
  const expand=document.createElement('button');expand.type='button';expand.className='expand-infra';expand.textContent=infraExpanded?'▾':'▸';expand.title=infraExpanded?'Zwiń kategorie':'Rozwiń kategorie';expand.setAttribute('aria-expanded',String(infraExpanded));expand.onclick=()=>{infraExpanded=!infraExpanded;renderControls()};infraHeader.append(expand);if(mode==='infra')box.append(infraHeader);
  if(mode==='infra'&&infraExpanded){const wrap=document.createElement('div');wrap.className='infra-children';for(const cat of infraCategories)wrap.append(row(cat.id,cat.name,swatch(cat.color,cat.dash)));box.append(wrap)}
  const legend={suggestions:['#fd0d0d','dotted'],construction:['#faa004','dashed'],tempoLines:['#f5d51b',null],tempo20:['#ffb767',null],counters:['#f47a20',null],dasie:['#dc2424',null]};
- for(const layer of layerGroups){if(layer.id==='infra'||!moduleLayerIds[mode].includes(layer.id))continue;const detail=legend[layer.id];box.append(row(layer.id,layer.title,detail?swatch(...detail):null));if(layer.id==='propozycje'&&selection.has('propozycje')&&window.DPPropozycje)box.append(window.DPPropozycje.spis());if(layer.id==='crossings'){
+ for(const layer of layerGroups){if(layer.id==='infra'||layer.id==='propozycje'||!moduleLayerIds[mode].includes(layer.id))continue;const detail=legend[layer.id];box.append(row(layer.id,layer.title,detail?swatch(...detail):null));if(layer.id==='crossings'){
   const crossingLegend=[['#2878d0','Wykonane przez ZDMK'],['#ee8b27','Trwa remont / budowa'],['#db4242','Propozycje społeczne'],['#904ac3','Priorytet — do zrobienia'],['#858b94','Wykonane przez NZDR']];
   const block=document.createElement('div');block.className='infra-children';
   block.append(textNode('div','Gładkie przejazdy — legenda','fixed-layer-note'));
@@ -1082,10 +1130,12 @@ function renderControls(){
  }}
  if(mode!=='wiecej'){const label=textNode('h3','Dodatkowe nakładki');box.append(label);for(const id of addonLayers){const group=layerGroups.find(layer=>layer.id===id);if(group)box.append(row(id,group.title))}}
  if(mode==='historia'){
-  if(dasieCmsError)box.append(textNode('p','DASIE CMS niedostępny: '+dasieCmsError,'note'));
-  if(cfg.opowiesci||new URLSearchParams(location.search).get('opowiesci')==='1'){const narratives=textNode('button','Opowieści','dp-landrynki-open');narratives.type='button';narratives.onclick=()=>window.DPNarratives?.start();box.prepend(narratives);}
-  const button=textNode('button','🍬 Landrynki Rowerowe','dp-landrynki-open');button.type='button';button.onclick=openLandrynki;box.prepend(button);
-  if(landrynkiOverlayActive)box.append(textNode('p','Warstwa DASIE jest ukryta podczas korzystania z Landrynek.','note'));
+  if(cfg.opowiesci||new URLSearchParams(location.search).get('opowiesci')==='1'){const narratives=textNode('button','Opowieści','dp-landrynki-open');narratives.type='button';narratives.onclick=()=>window.DPNarratives?.start();controls.append(narratives);}
+  // Na pierwszym planie wpisy; przełączniki warstw zwinięte pod listą.
+  box.className='dp-story-warstwy';box.open=storyLayersOpen;box.ontoggle=()=>{if(box.isConnected)storyLayersOpen=box.open};
+  box.prepend(textNode('summary','Warstwy na mapie'));
+  if(window.DPStory)controls.append(window.DPStory.node());
+  controls.append(box);
  }
  if(mode==='wiecej'){
   const help=textNode('p','Warstwy specjalistyczne można nakładać na pozostałe mapy tematyczne.','note');box.prepend(help);
@@ -1095,8 +1145,8 @@ function renderControls(){
 // Wyszukiwanie lokalizacji Mapbox Geocoding. Własny indeks treści dodamy w następnym etapie.
 async function search(query){if(!query.trim())return;ui.results.classList.remove('hidden');ui.results.replaceChildren(textNode('p','Wyszukiwanie miejsc…'));const controller=new AbortController();if(search.previous)search.previous.abort();search.previous=controller;try{const url='https://api.mapbox.com/geocoding/v5/mapbox.places/'+encodeURIComponent(query)+'.json?access_token='+encodeURIComponent(cfg.token)+'&country=pl&language=pl&limit=6&proximity=19.94,50.06';const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();ui.results.replaceChildren();if(!data.features?.length){ui.results.append(textNode('p','Nie znaleziono lokalizacji.'));return}for(const f of data.features){const btn=document.createElement('button');btn.append(textNode('strong',f.text||'Lokalizacja'),textNode('small',f.place_name||''));btn.addEventListener('click',()=>{ui.results.classList.add('hidden');ui.input.value=f.place_name||f.text;map.flyTo({center:f.center,zoom:Math.max(map.getZoom(),15),essential:true});const nearby=textNode('p','Wybierz obiekt na mapie, aby zobaczyć jego dane. Automatyczne wyszukiwanie powiązanych treści w promieniu miejsca jest kolejnym etapem.');showPanel(f.text||'Lokalizacja','Wynik wyszukiwania',{},nearby)});ui.results.append(btn)}}catch(e){if(e.name!=='AbortError'){ui.results.replaceChildren(textNode('p','Nie udało się wyszukać. Sprawdź dostęp geokodowania dla tokenu Mapbox.'))}}}
 function hideLocation(){geoRequest++;if(locationMarker){locationMarker.remove();locationMarker=null;}$('locate').classList.remove('is-active');$('locate').setAttribute('aria-pressed','false');$('locate').title='Pokaż moją lokalizację'}
-function init(){base=baseFromURL();restoringShareState=true;restoreSharedView();if(!window.mapboxgl){$('status').textContent='Nie załadowano Mapbox GL JS';toast('Nie udało się załadować Mapbox GL JS');return}mapboxgl.accessToken=cfg.token;map=new mapboxgl.Map({container:'map',style:cfg.basemaps[baseFromURL()],center:cfg.home,zoom:cfg.zoom,maxZoom:window.DPPropozycje&&selection.has('propozycje')?19.5:16,hash:true,attributionControl:true});map.addControl(new mapboxgl.NavigationControl({showCompass:true}),'bottom-right');map.addControl(new mapboxgl.ScaleControl({unit:'metric',maxWidth:90}),'bottom-left');window.DPRuch?.init(map,{open:()=>{if(mode==='ruch')openRuchPanel()}});window.DPLandrynki?.init(map,(title,node)=>{ui.content.replaceChildren(node);openPanel('content')},exitLandrynkiToStory);window.DPPropozycje?.init(map,{panel:node=>{clearFeatureHighlight();ui.content.replaceChildren(node);openPanel('content')},lista:()=>{renderControls();openPanel('layers')},
- padding:()=>({left:40,right:Math.max(panelCameraWidth+40,40),top:90,bottom:isMobileSheet()?Math.round(window.innerHeight*.52)+20:110})});window.DPNarratives?.init(map,{
+function init(){base=baseFromURL();restoringShareState=true;restoreSharedView();if(!window.mapboxgl){$('status').textContent='Nie załadowano Mapbox GL JS';toast('Nie udało się załadować Mapbox GL JS');return}mapboxgl.accessToken=cfg.token;map=new mapboxgl.Map({container:'map',style:cfg.basemaps[baseFromURL()],center:cfg.home,zoom:cfg.zoom,maxZoom:window.DPPropozycje&&selection.has('propozycje')?19.5:16,hash:true,attributionControl:true});map.addControl(new mapboxgl.NavigationControl({showCompass:true}),'bottom-right');map.addControl(new mapboxgl.ScaleControl({unit:'metric',maxWidth:90}),'bottom-left');window.DPRuch?.init(map,{open:()=>{if(mode==='ruch')openRuchPanel()}});window.DPLandrynki?.init(map,(title,node)=>{ui.content.replaceChildren(node);openPanel('content')},exitLandrynkiToStory);window.DPPropozycje?.init(map,{panel:node=>{clearFeatureHighlight();ui.content.replaceChildren(node);openPanel('content')},lista:backToFeed,
+ padding:()=>({left:40,right:Math.max(panelCameraWidth+40,40),top:90,bottom:isMobileSheet()?Math.round(window.innerHeight*.52)+20:110})});window.DPStory?.init(map,{otworz:openStoryPost,kadr:frameStoryPoints});window.DPNarratives?.init(map,{
  enter:()=>{window.DPLandrynki?.deactivate();landrynkiOverlayActive=false;clearFeatureHighlight();syncVisibility();updateShareURL();},
  show:node=>{hiddenStoryScroll=null;ui.panel.classList.add('dp-story-active');ui.content.replaceChildren(node);openPanel('content');},
  materials:storyDasieMaterials,
@@ -1113,7 +1163,7 @@ map.on('idle',()=>{
  }
 });map.on('load',()=>{restoreThematicLayers();restoringShareState=false;updateShareURL();if(mode==='ruch'){openRuchPanel();}else{scheduleWelcome();}if(isMobileSheet()&&mode!=='ruch')setMobileSheet('hidden',false);if(entryOpensLandrynki){renderControls();openLandrynki();}});map.on('moveend',updateShareURL);window.addEventListener('popstate',()=>{const q=new URLSearchParams(location.search);const dest=q.get('m');if(dest&&moduleLayerIds[dest]&&dest!==mode){configureModes(dest,{restoreCamera:false});}if(mode==='ruch'){window.DPRuch?.restoreFromBrowser();if(ui.panel.classList.contains('hidden'))openRuchPanel();}});map.on('error',e=>console.warn('[DaRoPlan Mapbox]',e.error||e));attachClicks();loadAudytyDirect();
 Promise.all([detectSourceLayers(),fetch('data/studio-layers.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Brak pliku stylu');return r.json()})]).then(([,data])=>{styleLayers=data;sourcesReady=true;restoreThematicLayers()}).catch(e=>{console.error('[DaRoPlan] Konfiguracja:',e);toast('Nie wczytano konfiguracji Studium / SIM: '+e.message)});
-$('layersBtn').addEventListener('click',()=>{if(window.DPNarratives?.active()){if(!ui.panel.classList.contains('hidden'))closePanel();else window.DPNarratives.reveal();return;}if(welcomeTimer){clearTimeout(welcomeTimer);welcomeTimer=null;}const isClosed=ui.panel.classList.contains('hidden')||(isMobileSheet()&&mobileSheet.state==='hidden');if(!isClosed)closePanel();else if(mode==='ruch')openRuchPanel();else if(mode==='historia'&&landrynkiOverlayActive&&window.DPLandrynki?.showCurrent?.()){}else {renderControls();openPanel('layers')}});window.addEventListener('resize',()=>{switchPanelLayout();updatePanelTab();if(isMobileSheet())syncMobileSheet(false);else updatePanelCamera(false)});$('panelExpand').onclick=()=>{if(isMobileSheet())return;const expanded=ui.panel.classList.toggle('expanded');$('panelExpand').setAttribute('aria-expanded',String(expanded));$('panelExpand').textContent=expanded?'⌄':'⌃'};setupMobileSheet();setupBaseControl();document.querySelectorAll('[data-mode]').forEach(el=>el.addEventListener('click',()=>{configureModes(el.dataset.mode);renderControls()}));$('searchForm').addEventListener('submit',e=>{e.preventDefault();search(ui.input.value)});$('brand').onclick=()=>{if(window.DPNarratives?.active())window.DPNarratives.exit();if(welcomeTimer){clearTimeout(welcomeTimer);welcomeTimer=null;}showWelcome(0)};$('locate').onclick=()=>{if(locationMarker){hideLocation();return}if(!navigator.geolocation)return toast('Geolokalizacja niedostępna');const requestId=++geoRequest;navigator.geolocation.getCurrentPosition(p=>{if(requestId!==geoRequest)return;const coords=[p.coords.longitude,p.coords.latitude];if(!locationMarker){const dot=document.createElement('div');dot.className='user-location-dot';dot.title='Twoja lokalizacja';locationMarker=new mapboxgl.Marker({element:dot,anchor:'center'}).setLngLat(coords).addTo(map)}else{locationMarker.setLngLat(coords)}$('locate').classList.add('is-active');$('locate').setAttribute('aria-pressed','true');$('locate').title='Ukryj moją lokalizację';map.flyTo({center:coords,zoom:Math.max(map.getZoom(),15),essential:true});},()=>toast('Nie udało się uzyskać lokalizacji. Sprawdź uprawnienia i HTTPS.'),{enableHighAccuracy:true,timeout:12000,maximumAge:30000})};$('share').onclick=async()=>{updateShareURL();try{await navigator.clipboard.writeText(location.href);toast('Skopiowano link do mapy')}catch(e){toast('Adres mapy: '+location.href)}};document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(window.DPNarratives?.active()){window.DPNarratives.exit();return;}ui.results.classList.add('hidden');if(activeFeature){clearSelection09();if(mode==='ruch')openRuchPanel();else{renderControls();openPanel('layers')}}else if(!ui.panel.classList.contains('hidden'))closePanel();else hideLocation()}});// Nowe podpisy i układ 0.9.1 bez przebudowy znanych identyfikatorów HTML.
+$('layersBtn').addEventListener('click',()=>{if(window.DPNarratives?.active()){if(!ui.panel.classList.contains('hidden'))closePanel();else window.DPNarratives.reveal();return;}if(welcomeTimer){clearTimeout(welcomeTimer);welcomeTimer=null;}const isClosed=ui.panel.classList.contains('hidden')||(isMobileSheet()&&mobileSheet.state==='hidden');if(!isClosed)closePanel();else if(mode==='ruch')openRuchPanel();else if(mode==='historia'&&landrynkiOverlayActive&&window.DPLandrynki?.showCurrent?.()){}else if(mode==='historia'&&storyItem)storyItem.show(false);else {renderControls();openPanel('layers')}});window.addEventListener('resize',()=>{switchPanelLayout();updatePanelTab();if(isMobileSheet())syncMobileSheet(false);else updatePanelCamera(false)});$('panelExpand').onclick=()=>{if(isMobileSheet())return;const expanded=ui.panel.classList.toggle('expanded');$('panelExpand').setAttribute('aria-expanded',String(expanded));$('panelExpand').textContent=expanded?'⌄':'⌃'};setupMobileSheet();setupBaseControl();document.querySelectorAll('[data-mode]').forEach(el=>el.addEventListener('click',()=>{configureModes(el.dataset.mode);renderControls()}));$('searchForm').addEventListener('submit',e=>{e.preventDefault();search(ui.input.value)});$('brand').onclick=()=>{if(window.DPNarratives?.active())window.DPNarratives.exit();if(welcomeTimer){clearTimeout(welcomeTimer);welcomeTimer=null;}showWelcome(0)};$('locate').onclick=()=>{if(locationMarker){hideLocation();return}if(!navigator.geolocation)return toast('Geolokalizacja niedostępna');const requestId=++geoRequest;navigator.geolocation.getCurrentPosition(p=>{if(requestId!==geoRequest)return;const coords=[p.coords.longitude,p.coords.latitude];if(!locationMarker){const dot=document.createElement('div');dot.className='user-location-dot';dot.title='Twoja lokalizacja';locationMarker=new mapboxgl.Marker({element:dot,anchor:'center'}).setLngLat(coords).addTo(map)}else{locationMarker.setLngLat(coords)}$('locate').classList.add('is-active');$('locate').setAttribute('aria-pressed','true');$('locate').title='Ukryj moją lokalizację';map.flyTo({center:coords,zoom:Math.max(map.getZoom(),15),essential:true});},()=>toast('Nie udało się uzyskać lokalizacji. Sprawdź uprawnienia i HTTPS.'),{enableHighAccuracy:true,timeout:12000,maximumAge:30000})};$('share').onclick=async()=>{updateShareURL();try{await navigator.clipboard.writeText(location.href);toast('Skopiowano link do mapy')}catch(e){toast('Adres mapy: '+location.href)}};document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(window.DPNarratives?.active()){window.DPNarratives.exit();return;}ui.results.classList.add('hidden');if(activeFeature){clearSelection09();if(mode==='ruch')openRuchPanel();else{renderControls();openPanel('layers')}}else if(!ui.panel.classList.contains('hidden'))closePanel();else hideLocation()}});// Nowe podpisy i układ 0.9.1 bez przebudowy znanych identyfikatorów HTML.
 const captions={infra:['INFRA','struktura'],ruch:['▥','Ruch'],historia:['◷','STORY'],trasy:['⌁','Trasy'],wiecej:['•••','Więcej']};
 for(const button of document.querySelectorAll('[data-mode]')){const entry=captions[button.dataset.mode];if(!entry)continue;button.replaceChildren();const icon=textNode('span',entry[0]);icon.className='module-symbol';const label=textNode('small',entry[1]);button.append(icon,label);button.title=button.dataset.mode==='infra'?'Infrastruktura':entry[1];
 if(button.dataset.mode==='ruch'||button.dataset.mode==='trasy'){
