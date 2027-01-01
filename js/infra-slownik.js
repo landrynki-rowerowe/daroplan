@@ -12,7 +12,6 @@ const ZNAKI={
  'C-13':{pliki:['c-13'],opis:'Biały rower na niebieskim kole'},
  'C-13/C-16':{pliki:['c-13-c-16-pozioma'],opis:'Pieszy nad rowerem, przedzieleni poziomą kreską'},
  'C-13/C-16 obok siebie':{pliki:['c-13-c-16-pionowa'],opis:'Rower i pieszy obok siebie, przedzieleni pionową kreską'},
- 'C-16 z tabliczką':{pliki:['c-16','nie-dotyczy-rowerow'],opis:'Piesi na niebieskim kole, niżej tabliczka „Nie dotyczy” z rowerem'},
  'B-2 z tabliczką':{pliki:['b-2','nie-dotyczy-rowerow'],opis:'Zakaz wjazdu, niżej tabliczka „Nie dotyczy” z rowerem'},
  'P-23 na jezdni':{pliki:['p-23'],opis:'Biały symbol roweru namalowany na jezdni'}
 };
@@ -29,11 +28,8 @@ const TYPY={
   opis:'Wspólna przestrzeń: piesi i rowerzyści korzystają z całej szerokości drogi.',
   teren:['Na niebieskim, okrągłym znaku są pieszy i rower, przedzieleni białą ',['poziomą'],' kreską.'],
   zasady:['Pieszy ma tu pierwszeństwo. Zachowaj szczególną ostrożność.','Zwolnij przy mijaniu i zostaw pieszym miejsce.','Jeśli dzwonisz, to tylko informacyjnie, delikatnie.',OBOWIAZEK]},
- c16t22:{nazwa:'Chodnik, po którym można jechać rowerem',kolor:NIEBIESKI,linia:'dotted',znaki:['C-16 z tabliczką'],standard:['04-ruch-rowerowy-w-jezdni-na-zasadach/index.html','Ruch rowerowy na zasadach ogólnych'],data:'Wyznaczony',
-  opis:'Droga dla pieszych, na którą znak wpuszcza także rowery. Możesz z niej skorzystać, ale nie musisz.',
-  teren:'Pod niebieskim znakiem z pieszymi jest tabliczka „Nie dotyczy” z symbolem roweru.',
-  zasady:['Jesteś gościem: ustępuj pieszym pierwszeństwa.','Jedź powoli, w tempie zbliżonym do pieszego.']},
- pord:{nazwa:'Chodnik przy szybkiej ulicy',kolor:NIEBIESKI,linia:'dotted',data:'Dopuszczony dla rowerów',standard:['','Spis treści'],
+ // c16t22 i pord mają jeden opis (niżej): znak C-16 z tabliczką usunięto w Krakowie po decyzji Wojewody.
+ pord:{nazwa:'Chodnik, po którym można jechać rowerem',kolor:NIEBIESKI,linia:'dotted',data:'Dopuszczony',standard:['04-ruch-rowerowy-w-jezdni-na-zasadach/index.html','Ruch rowerowy na zasadach ogólnych'],
   opis:'Droga dla pieszych, po której możesz jechać rowerem, bo spełnia trzy warunki:',
   warunki:['ma co najmniej 2 m szerokości,','na jezdni wolno jechać szybciej niż 50 km/h,','nie ma tu drogi ani pasa dla rowerów.'],
   teren:'Nie ma tu specjalnego oznakowania dla rowerzystów. Zezwolenie wynika z samych przepisów.',
@@ -55,6 +51,7 @@ const TYPY={
   teren:'Nie szukaj znaków rowerowych. To wskazówka na mapie, a nie oznakowany szlak.',
   zasady:['Jedź jezdnią, blisko prawej krawędzi.','Obowiązują Cię te same znaki co kierowców.']}
 };
+TYPY.c16t22=TYPY.pord;
 const BUDOWA={nazwa:'W budowie lub w przygotowaniu',kolor:POMARANCZ,linia:'dashed',
  opis:'Ten odcinek jest planowany, przygotowywany albo budowany. Może być jeszcze nieprzejezdny.'};
 const PUNKTY={
