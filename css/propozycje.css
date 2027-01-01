@@ -1,5 +1,5 @@
 /* Propozycje FOP (js/propozycje.js). Nagłówek wspólny z panelem obiektu: css/obiekt.css. */
-.dp-prop-tag{margin-top:14px;color:#24525c;font-size:14px;font-weight:650}
+.dp-prop-tag{margin:14px 0 6px;color:#24525c;font-size:14px;font-weight:650}
 .dp-prop-back,.dp-prop-link{border:0;background:none;color:#1469bb;font-size:15px;text-align:left}
 .dp-prop-back{padding:6px 0}
 .dp-prop-link{display:block;width:100%;padding:10px 0;border-bottom:1px solid #e6ecef}

@@ -37,7 +37,7 @@ const zrodla={'propozycje':geo(),'propozycje-pola':geo(),'propozycje-linie':geo(
 const jest=(...r)=>['in',['get','rodzaj'],['literal',r]];
 const wybrany=(tak,nie)=>['case',['==',['get','nr'],zaznaczony],tak,nie];
 // Szerokość ulicy: czytelna przy oddaleniu, a z bliska zbliżona do prawdziwej.
-const ulica=(k,d=0)=>['interpolate',['exponential',1.6],['zoom'],12,2.5*k+d,14.5,6*k+d,16,9*k+d,18,26*k+d,19.5,58*k+d];
+const ulica=(k,d=0)=>['interpolate',['exponential',1.6],['zoom'],12,2.5*k+d,14.5,8*k+d,16,11*k+d,18,26*k+d,19.5,58*k+d];
 
 // Warstwy Street Makera w oryginalnej kolejności; zmieniamy tylko nazwy źródeł i identyfikatory.
 function warstwyRysunku(){
@@ -63,8 +63,8 @@ function warstwy(){
   {id:'dp-prop-srodek',type:'line',source:ZRODLO,minzoom:12,filter:jest('przekroj'),layout:linia,paint:{'line-color':ASFALT,'line-width':ulica(.5)}},
   // Strzałka z oznakowania Street Makera, obrócona wzdłuż linii.
   {id:'dp-prop-strzalki',type:'symbol',source:ZRODLO,minzoom:14,filter:jest('kierunek'),
-   layout:{'symbol-placement':'line','symbol-spacing':70,'icon-image':'arrow-forward-icon','icon-rotate':90,'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true,
-    'icon-size':['interpolate',['linear'],['zoom'],14,.026,16,.036,18,.07,19.5,.12]}},
+   layout:{'symbol-placement':'line','symbol-spacing':55,'icon-image':'arrow-forward-icon','icon-rotate':90,'icon-rotation-alignment':'map','icon-allow-overlap':true,'icon-ignore-placement':true,
+    'icon-size':['interpolate',['linear'],['zoom'],14,.034,16,.046,18,.075,19.5,.12]}},
   {id:'dp-prop-numer',type:'circle',source:ZRODLO,minzoom:13,filter:jest('numer'),
    paint:{'circle-radius':['interpolate',['linear'],['zoom'],13,8,15,11],'circle-color':wybrany('#ffd34d',['case',['get','zamkniecie'],KOLOR,'#fff']),
     'circle-stroke-color':['case',['get','zamkniecie'],'#fff',KOLOR],'circle-stroke-width':1.5}},
@@ -79,9 +79,9 @@ function warstwy(){
  ];
 }
 // Przy otwartym rysunku ulicy chowamy linie i filtry obszaru, bo zasłaniałyby go;
-// otwarta propozycja nie potrzebuje też własnego znacznika.
+// przy otwartej propozycji znikają też znaczniki (powiązane są w panelu).
 function pokazana(w){
- if(w.id==='dp-prop-znacznik'||w.id==='dp-prop-nazwa')return wlaczona;
+ if(w.id==='dp-prop-znacznik'||w.id==='dp-prop-nazwa')return wlaczona&&!otwarta;
  const rysunek=dane?.propozycje.find(p=>p.id===otwarta)?.typ==='projekt';
  return wlaczona&&!ukryte&&(w.id.startsWith('dp-prop-sm-')||!rysunek);
 }
@@ -91,8 +91,7 @@ function odswiez(){
  for(const w of warstwy()){
   if(!map.getLayer(w.id))continue;
   map.setLayoutProperty(w.id,'visibility',pokazana(w)?'visible':'none');
-  if(w.source===ZRODLO+'-znaczniki')map.setFilter(w.id,['!=',['get','propozycja'],otwarta||'']);
-  for(const [k,v] of Object.entries(w.paint))if(JSON.stringify(v).includes('"nr"'))map.setPaintProperty(w.id,k,v);
+  for(const [k,v] of Object.entries(w.paint||{}))if(JSON.stringify(v).includes('"nr"'))map.setPaintProperty(w.id,k,v);
  }
 }
 function widocznosc(tak){
