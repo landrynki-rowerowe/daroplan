@@ -159,7 +159,8 @@ const sources={
  crossingsZdmk:{type:'geojson',data:'data/przejazdy-zdmk.geojson'},
  crossingsSocial:{type:'geojson',data:'data/propozycje-spoleczne.geojson'},
  audytyOtwarte:{type:'geojson',data:{type:'FeatureCollection',features:[]}},
- audytyZamkniete:{type:'geojson',data:{type:'FeatureCollection',features:[]},cluster:true,clusterRadius:45,clusterMaxZoom:13}
+ audytyZamkniete:{type:'geojson',data:{type:'FeatureCollection',features:[]},cluster:true,clusterRadius:45,clusterMaxZoom:13},
+ ...window.DPPropozycje?.zrodla
 };
 // GeoJSON ZTP przez proxy PHP w tej samej domenie; bez CORS i bez workflow GitHub.
 let audytyData=null;
@@ -200,7 +201,8 @@ const layerGroups=[
  {id:'velo',title:'VeloMałopolska'},
  {id:'audyty',title:'Audyty rowerowe ZTP'},
  {id:'crossings',title:'Gładkie przejazdy'},
- {id:'residences',title:'Zameldowania'}
+ {id:'residences',title:'Zameldowania'},
+ {id:'propozycje',title:'Propozycje FOP'}
 ];
 function line(id,source,sourceLayer,color,filter,dash,width=3){const layer={id:'dp-'+id,type:'line',source,paint:{'line-color':color,'line-width':['interpolate',['linear'],['zoom'],9,Math.max(.65,width*.30),11,Math.max(.85,width*.42),13.5,width*.75,16,width*1.30],'line-opacity':.93}};if(sourceLayer)layer['source-layer']=sourceLayer;if(filter)layer.filter=filter;if(dash)layer.paint['line-dasharray']=dash;layer.layout={'line-cap':'round','line-join':'round'};return layer;}
 function circle(id,source,sourceLayer,color,filter){const layer={id:'dp-'+id,type:'circle',source,paint:{'circle-radius':['interpolate',['linear'],['zoom'],9,2,11,3,13.5,4.5,16,8],'circle-color':color,'circle-stroke-width':['interpolate',['linear'],['zoom'],11,.8,13.5,1.3,16,1.8],'circle-stroke-color':'#fff','circle-opacity':.9}};if(sourceLayer)layer['source-layer']=sourceLayer;if(filter)layer.filter=filter;return layer;}
@@ -318,6 +320,8 @@ if(map.getLayer('dp-borders')){
  map.setPaintProperty('dp-borders','line-width',['*',1.5,originalWidth]);
 }
 styleLayer('zamaledowania','residences','dp-residences','residences');
+// Propozycje FOP na samym wierzchu (js/propozycje.js).
+if(window.DPPropozycje){for(const layer of window.DPPropozycje.warstwy())add(layer.id,layer,'propozycje');window.DPPropozycje.zasil();}
 }
 // Jedna droga odbudowy warstw po KAŻDEJ zmianie podkładu.
 // Nie uruchamiamy jej zanim metadane tilesetów i kopia stylu będą dostępne.
@@ -541,7 +545,7 @@ for(const id of list){if(map.getLayer(id))map.setLayoutProperty(id,'visibility',
 function applySatelliteContrast(){
  // Osobne białe podkłady pod liniami zapewniają kontrast na ortofotomapie.
  for(const [id,group] of [...layerIndex]){
-   if(id.endsWith('-halo')||id.includes('border')||id.startsWith('dp-selected')||group==='tempoLines'||group==='tempo20')continue;
+   if(id.endsWith('-halo')||id.includes('border')||id.startsWith('dp-selected')||group==='tempoLines'||group==='tempo20'||group==='propozycje')continue;
    const layer=map.getLayer(id);
    if(!layer||layer.type!=='line')continue;
    const haloId=id+'-halo';
@@ -569,6 +573,7 @@ function syncVisibility(){
   const blocked=(group==='counters'&&ruchBackdrop)||(group==='dasie'&&(landrynkiOverlayActive||window.DPNarratives?.active()));
    map.setLayoutProperty(id,'visibility',blocked?'none':visible?'visible':'none');
  }
+ window.DPPropozycje?.widocznosc(selection.has('propozycje'));
  // Obrysy linii na podkładzie satelitarnym powstają dynamicznie; ustawiamy ich
  // przezroczystość dopiero po odtworzeniu/utworzeniu ich przez Mapbox.
  applySatelliteContrast();
@@ -810,7 +815,7 @@ function storyDasieMaterials(ids){
  return dasieMaterialsView(features);
 }
 
-function selectedFeature(e){const f=e.features?.find(x=>layerIndex.has(x.layer.id));if(!f)return;const group=layerIndex.get(f.layer.id);if(group==='counters'&&window.DPRuch?.visible()){window.DPRuch.clickFeature(f);return;}if(group==='sim'){
+function selectedFeature(e){const f=e.features?.find(x=>layerIndex.has(x.layer.id));if(!f)return;const group=layerIndex.get(f.layer.id);if(group==='propozycje'){window.DPPropozycje.klik(f);return;}if(group==='counters'&&window.DPRuch?.visible()){window.DPRuch.clickFeature(f);return;}if(group==='sim'){
  if(!highlightSimRoute(f))highlightFeature(f);
 }else if(group==='study'){
  if(!highlightStudyRoute(f))highlightFeature(f);
@@ -877,7 +882,7 @@ const moduleLayerIds={
  ruch:['counters'],
  historia:['dasie','construction'],
  trasy:['velo','velo-ddr','velo-droga','velo-inna','velo-budowa','velo-plan','velo-nieokreslone','velo-objazdy','sim','study'],
- wiecej:['audyty','crossings','tempoLines','tempo20','residences']
+ wiecej:['propozycje','audyty','crossings','tempoLines','tempo20','residences']
 };
 const moduleTitles={infra:'INFRAstruktura',ruch:'Ruch',historia:'STORY',trasy:'Trasy',wiecej:'Więcej'};
 const defaults={
@@ -920,7 +925,7 @@ const compactLayerOrder=[
  'stojaki','shelters','supports','repairs','counters','dasie',
  'velo','velo-ddr','velo-droga','velo-inna','velo-budowa','velo-plan',
  'velo-nieokreslone','velo-objazdy','sim','study',
- 'audyty','tempoLines','tempo20','residences','crossings'
+ 'audyty','tempoLines','tempo20','residences','crossings','propozycje'
 ];
 const urlLayerIds=new Set(compactLayerOrder);
 function encodeCompactLayers(){
@@ -1045,7 +1050,7 @@ function renderControls(){
  const expand=document.createElement('button');expand.type='button';expand.className='expand-infra';expand.textContent=infraExpanded?'▾':'▸';expand.title=infraExpanded?'Zwiń kategorie':'Rozwiń kategorie';expand.setAttribute('aria-expanded',String(infraExpanded));expand.onclick=()=>{infraExpanded=!infraExpanded;renderControls()};infraHeader.append(expand);if(mode==='infra')box.append(infraHeader);
  if(mode==='infra'&&infraExpanded){const wrap=document.createElement('div');wrap.className='infra-children';for(const cat of infraCategories)wrap.append(row(cat.id,cat.name,swatch(cat.color,cat.dash)));box.append(wrap)}
  const legend={suggestions:['#e32626','dotted'],construction:['#ee9a12','dashed'],tempoLines:['#f5d51b',null],tempo20:['#ffb767',null],counters:['#f47a20',null],dasie:['#dc2424',null]};
- for(const layer of layerGroups){if(layer.id==='infra'||!moduleLayerIds[mode].includes(layer.id))continue;const detail=legend[layer.id];box.append(row(layer.id,layer.title,detail?swatch(...detail):null));if(layer.id==='crossings'){
+ for(const layer of layerGroups){if(layer.id==='infra'||!moduleLayerIds[mode].includes(layer.id))continue;const detail=legend[layer.id];box.append(row(layer.id,layer.title,detail?swatch(...detail):null));if(layer.id==='propozycje'&&selection.has('propozycje')&&window.DPPropozycje)box.append(window.DPPropozycje.spis());if(layer.id==='crossings'){
   const crossingLegend=[['#2878d0','Wykonane przez ZDMK'],['#ee8b27','Trwa remont / budowa'],['#db4242','Propozycje społeczne'],['#904ac3','Priorytet — do zrobienia'],['#858b94','Wykonane przez NZDR']];
   const block=document.createElement('div');block.className='infra-children';
   block.append(textNode('div','Gładkie przejazdy — legenda','fixed-layer-note'));
@@ -1073,7 +1078,8 @@ function renderControls(){
 // Wyszukiwanie lokalizacji Mapbox Geocoding. Własny indeks treści dodamy w następnym etapie.
 async function search(query){if(!query.trim())return;ui.results.classList.remove('hidden');ui.results.replaceChildren(textNode('p','Wyszukiwanie miejsc…'));const controller=new AbortController();if(search.previous)search.previous.abort();search.previous=controller;try{const url='https://api.mapbox.com/geocoding/v5/mapbox.places/'+encodeURIComponent(query)+'.json?access_token='+encodeURIComponent(cfg.token)+'&country=pl&language=pl&limit=6&proximity=19.94,50.06';const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw Error('HTTP '+response.status);const data=await response.json();ui.results.replaceChildren();if(!data.features?.length){ui.results.append(textNode('p','Nie znaleziono lokalizacji.'));return}for(const f of data.features){const btn=document.createElement('button');btn.append(textNode('strong',f.text||'Lokalizacja'),textNode('small',f.place_name||''));btn.addEventListener('click',()=>{ui.results.classList.add('hidden');ui.input.value=f.place_name||f.text;map.flyTo({center:f.center,zoom:Math.max(map.getZoom(),15),essential:true});const nearby=textNode('p','Wybierz obiekt na mapie, aby zobaczyć jego dane. Automatyczne wyszukiwanie powiązanych treści w promieniu miejsca jest kolejnym etapem.');showPanel(f.text||'Lokalizacja','Wynik wyszukiwania',{},nearby)});ui.results.append(btn)}}catch(e){if(e.name!=='AbortError'){ui.results.replaceChildren(textNode('p','Nie udało się wyszukać. Sprawdź dostęp geokodowania dla tokenu Mapbox.'))}}}
 function hideLocation(){geoRequest++;if(locationMarker){locationMarker.remove();locationMarker=null;}$('locate').classList.remove('is-active');$('locate').setAttribute('aria-pressed','false');$('locate').title='Pokaż moją lokalizację'}
-function init(){base=baseFromURL();restoringShareState=true;restoreSharedView();if(!window.mapboxgl){$('status').textContent='Nie załadowano Mapbox GL JS';toast('Nie udało się załadować Mapbox GL JS');return}mapboxgl.accessToken=cfg.token;map=new mapboxgl.Map({container:'map',style:cfg.basemaps[baseFromURL()],center:cfg.home,zoom:cfg.zoom,maxZoom:16,hash:true,attributionControl:true});map.addControl(new mapboxgl.NavigationControl({showCompass:true}),'bottom-right');map.addControl(new mapboxgl.ScaleControl({unit:'metric',maxWidth:90}),'bottom-left');window.DPRuch?.init(map,{open:()=>{if(mode==='ruch')openRuchPanel()}});window.DPLandrynki?.init(map,(title,node)=>{ui.content.replaceChildren(node);openPanel('content')},exitLandrynkiToStory);window.DPNarratives?.init(map,{
+function init(){base=baseFromURL();restoringShareState=true;restoreSharedView();if(!window.mapboxgl){$('status').textContent='Nie załadowano Mapbox GL JS';toast('Nie udało się załadować Mapbox GL JS');return}mapboxgl.accessToken=cfg.token;map=new mapboxgl.Map({container:'map',style:cfg.basemaps[baseFromURL()],center:cfg.home,zoom:cfg.zoom,maxZoom:selection.has('propozycje')?19.5:16,hash:true,attributionControl:true});map.addControl(new mapboxgl.NavigationControl({showCompass:true}),'bottom-right');map.addControl(new mapboxgl.ScaleControl({unit:'metric',maxWidth:90}),'bottom-left');window.DPRuch?.init(map,{open:()=>{if(mode==='ruch')openRuchPanel()}});window.DPLandrynki?.init(map,(title,node)=>{ui.content.replaceChildren(node);openPanel('content')},exitLandrynkiToStory);window.DPPropozycje?.init(map,{panel:node=>{clearFeatureHighlight();ui.content.replaceChildren(node);openPanel('content')},lista:()=>{renderControls();openPanel('layers')},
+ padding:()=>({left:40,right:Math.max(panelCameraWidth+40,40),top:90,bottom:isMobileSheet()?Math.round(window.innerHeight*.52)+20:110})});window.DPNarratives?.init(map,{
  enter:()=>{window.DPLandrynki?.deactivate();landrynkiOverlayActive=false;clearFeatureHighlight();syncVisibility();updateShareURL();},
  show:node=>{hiddenStoryScroll=null;ui.panel.classList.add('dp-story-active');ui.content.replaceChildren(node);openPanel('content');},
  materials:storyDasieMaterials,

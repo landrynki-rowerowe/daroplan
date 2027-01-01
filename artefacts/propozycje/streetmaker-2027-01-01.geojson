@@ -1,0 +1,2659 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "id": "tJt2BqzXCgm5bgW1gdRjoD5D5nZCZn3l",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "roadway",
+        "color": "#615D5C",
+        "widthMeters": 7,
+        "isDouble": true,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-27T22:07:48.013Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95930592199977,
+            50.066772128455796
+          ],
+          [
+            19.959368364965258,
+            50.066828860846016
+          ],
+          [
+            19.959398382439787,
+            50.06690625422098
+          ],
+          [
+            19.95941622273645,
+            50.066973068629494
+          ],
+          [
+            19.959417890716566,
+            50.067047420470686
+          ],
+          [
+            19.959388104264633,
+            50.06733595486912
+          ],
+          [
+            19.959368287958227,
+            50.067515331475676
+          ],
+          [
+            19.959355524768284,
+            50.067604222148276
+          ],
+          [
+            19.959336763370345,
+            50.06772754119757
+          ],
+          [
+            19.959279253589045,
+            50.06786358359534
+          ],
+          [
+            19.959267277402915,
+            50.06796637913408
+          ],
+          [
+            19.9592538042113,
+            50.068082624291804
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "X0Oo9YsgDu2bRREZo5ZSSoTwNjTIVGip",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "bicycle_path",
+        "color": "#B85D4D",
+        "widthMeters": 2.8,
+        "isDouble": true,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-27T22:12:57.438Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.959312312103748,
+            50.067400363933075
+          ],
+          [
+            19.9593273969719,
+            50.06726364147994
+          ],
+          [
+            19.95934122476737,
+            50.0671160097007
+          ],
+          [
+            19.95933871062303,
+            50.06702484886614
+          ],
+          [
+            19.95919540437839,
+            50.06700710071988
+          ],
+          [
+            19.958760457354003,
+            50.06699580644033
+          ],
+          [
+            19.958641035481605,
+            50.066994192971976
+          ],
+          [
+            19.958555554564242,
+            50.06699015929999
+          ],
+          [
+            19.958483901441497,
+            50.06698209195551
+          ],
+          [
+            19.958457502923153,
+            50.06695788991328
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "xfrJbfr3znldSwaDRgLparZfV7o7Y7gP",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "square_markings",
+        "color": "#ffffff",
+        "widthMeters": 0.5,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-27T22:14:48.334Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.959536427255273,
+            50.06743482602403
+          ],
+          [
+            19.959675648598534,
+            50.06743421823214
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "4pMMleNSxpVhrlwpzwMiucNU2ttZd0Np",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "bicycle_path",
+        "color": "#B85D4D",
+        "widthMeters": 1.5,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-27T22:23:04.776Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.952832946420585,
+            50.06864179130329
+          ],
+          [
+            19.952738173026006,
+            50.068514380657405
+          ],
+          [
+            19.952604519198758,
+            50.06833190224171
+          ],
+          [
+            19.952540556586058,
+            50.06828635376061
+          ],
+          [
+            19.95250358182679,
+            50.06824126121404
+          ],
+          [
+            19.95248855176223,
+            50.06819265695256
+          ],
+          [
+            19.952435649034157,
+            50.068115504003515
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "3vwzSio4hWXzm3y2Ud0tS6fnac5PDzPM",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "roadway",
+        "color": "#615D5C",
+        "widthMeters": 7,
+        "isDouble": true,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T17:58:09.295Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.959165505374273,
+            50.07424317164316
+          ],
+          [
+            19.958982521833974,
+            50.07412413949842
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "7GoReWCgs0UgFA0KsgPlZ68D9SvYE7XE",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "sidewalk",
+        "color": "#A39887",
+        "fillOpacity": 1,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T17:59:18.314Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.95898914566476,
+              50.07417196357696
+            ],
+            [
+              19.958922907278975,
+              50.07414114273615
+            ],
+            [
+              19.958822721720338,
+              50.07412254394413
+            ],
+            [
+              19.95873164394078,
+              50.0741097904818
+            ],
+            [
+              19.958630630403206,
+              50.074101288172045
+            ],
+            [
+              19.958527132926832,
+              50.07410447653842
+            ],
+            [
+              19.958432743225956,
+              50.07411510442455
+            ],
+            [
+              19.95844930282297,
+              50.07413848576664
+            ],
+            [
+              19.958525476965605,
+              50.07413423461409
+            ],
+            [
+              19.958667061515,
+              50.07413317182565
+            ],
+            [
+              19.95879043050863,
+              50.07414486249422
+            ],
+            [
+              19.958860808792167,
+              50.07415921012827
+            ],
+            [
+              19.958907175662006,
+              50.07416877521504
+            ],
+            [
+              19.958944434753818,
+              50.07418684259636
+            ],
+            [
+              19.95898914566476,
+              50.07417196357696
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "id": "nd2bC0d1XG1jMH4pEK5iseVuDrNv46Uq",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "sidewalk",
+        "color": "#A39887",
+        "fillOpacity": 1,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T18:00:51.076Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.959226948740394,
+              50.07420771292675
+            ],
+            [
+              19.95920110849781,
+              50.074220320373314
+            ],
+            [
+              19.959002393341677,
+              50.074093848649255
+            ],
+            [
+              19.958975070007796,
+              50.074075249838415
+            ],
+            [
+              19.958956854451884,
+              50.07406143357403
+            ],
+            [
+              19.958943606774966,
+              50.07405027428092
+            ],
+            [
+              19.958936154955893,
+              50.07403114405744
+            ],
+            [
+              19.958937810915927,
+              50.07401732778072
+            ],
+            [
+              19.958944434753818,
+              50.07399872893984
+            ],
+            [
+              19.9589576824319,
+              50.07398810102757
+            ],
+            [
+              19.958979209906744,
+              50.07398066148758
+            ],
+            [
+              19.959010673139602,
+              50.073975878925495
+            ],
+            [
+              19.959015641018567,
+              50.07398756963212
+            ],
+            [
+              19.959202764457842,
+              50.07395090331627
+            ],
+            [
+              19.95920938829687,
+              50.07396843938366
+            ],
+            [
+              19.9590264047566,
+              50.07400404289524
+            ],
+            [
+              19.95900570526061,
+              50.07406781031196
+            ],
+            [
+              19.959026259264675,
+              50.074081440655306
+            ],
+            [
+              19.959226948740394,
+              50.07420771292675
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "id": "GadIRvsYQP9yXjJXLoQeB5E7Ke7FoNAf",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "sidewalk",
+        "color": "#A39887",
+        "fillOpacity": 1,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T18:01:19.163Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.95899975809556,
+              50.0740810401943
+            ],
+            [
+              19.959037996473455,
+              50.073999791730785
+            ],
+            [
+              19.959021107108782,
+              50.073994054484956
+            ],
+            [
+              19.959011906542173,
+              50.07397547762969
+            ],
+            [
+              19.958983569652162,
+              50.073987454262266
+            ],
+            [
+              19.95899975809556,
+              50.0740810401943
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "id": "ubvyrIJfRPmTKykXEPrvKQwTtWu5NFGk",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "roadway",
+        "color": "#615D5C",
+        "widthMeters": 5.6,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T18:04:02.615Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958883782034235,
+            50.07338908796339
+          ],
+          [
+            19.958868834111257,
+            50.073524137064055
+          ],
+          [
+            19.95885618586783,
+            50.07362302523495
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "IXgAIGgJb0hftExLDldoKLpUVw67Cmbv",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "roadway",
+        "color": "#615D5C",
+        "widthMeters": 4,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T18:05:13.383Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958844386517143,
+            50.07363014254406
+          ],
+          [
+            19.958815932018894,
+            50.07387918517071
+          ],
+          [
+            19.95885460898529,
+            50.073941438744185
+          ],
+          [
+            19.958933089161803,
+            50.073951270888756
+          ],
+          [
+            19.959014863801883,
+            50.0739396135981
+          ],
+          [
+            19.959102251666764,
+            50.073923747330554
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "6obRcOeUpUjuy3eJQ6JVOOxiwnUP6Fte",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "sidewalk",
+        "color": "#A39887",
+        "fillOpacity": 1,
+        "smooth": false,
+        "zIndex": 56,
+        "createdAt": "2026-12-29T18:06:28.071Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.95884367849925,
+              50.07364534831376
+            ],
+            [
+              19.958964607690348,
+              50.07365077285314
+            ],
+            [
+              19.958936000784206,
+              50.07382644415472
+            ],
+            [
+              19.95882287347831,
+              50.07382268871797
+            ],
+            [
+              19.95884367849925,
+              50.07364534831376
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "id": "4YhOmQpqzrn9iOHYyFTuXVFd4P2uLV2U",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "roadway",
+        "color": "#615D5C",
+        "widthMeters": 5,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 34,
+        "createdAt": "2026-12-29T19:20:32.260Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.959092038450194,
+            50.0739098982331
+          ],
+          [
+            19.958923743935372,
+            50.073931887707346
+          ],
+          [
+            19.958854356126125,
+            50.07391638905307
+          ],
+          [
+            19.958821031737955,
+            50.07387833564741
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "gtBV68OpLlkdHDp2ixZWWQjzW4MZJs4K",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "roadway",
+        "color": "#615D5C",
+        "widthMeters": 8,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 14,
+        "createdAt": "2026-12-29T18:17:32.705Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.957374812838793,
+            50.07437964331703
+          ],
+          [
+            19.95783634005977,
+            50.07424119046658
+          ],
+          [
+            19.958347192292024,
+            50.074091105112956
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "GfUoEs3nZNoRyKrL2c2hluYooTqq2NCr",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "pedestrian_crossing",
+        "color": "#ffffff",
+        "widthMeters": 4.5,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T18:18:13.069Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.957434243579314,
+            50.07432860639244
+          ],
+          [
+            19.957474213493384,
+            50.074385076059855
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "KsSoKZ6mc4XvGfgfiCXZqv9td2b326Z9",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "dashed_line",
+        "color": "#ffffff",
+        "widthMeters": 0.2,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T18:20:40.843Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.957483671314833,
+            50.07430825373277
+          ],
+          [
+            19.957510809590786,
+            50.07431735816226
+          ],
+          [
+            19.957666237900014,
+            50.074272231842656
+          ],
+          [
+            19.957889511898316,
+            50.074204938129895
+          ],
+          [
+            19.958093048969573,
+            50.07414595709156
+          ],
+          [
+            19.958196051062714,
+            50.07411508108305
+          ],
+          [
+            19.958210853759,
+            50.07409370537337
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "HjZP83ZutyGzyAHB29FRxAmn3PTI3YOB",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "pedestrian_crossing",
+        "color": "#ffffff",
+        "widthMeters": 4.5,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T18:22:49.337Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95834469478612,
+            50.07405570409222
+          ],
+          [
+            19.95838694414826,
+            50.07411666447342
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "qsbfK8icth50HOqUHAKpHCyLoUEeJGOE",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "dashed_line",
+        "color": "#ffffff",
+        "widthMeters": 0.2,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T18:23:56.639Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95807409944598,
+            50.07420958371827
+          ],
+          [
+            19.95804953237058,
+            50.07419877204376
+          ],
+          [
+            19.957627680594186,
+            50.074323556637125
+          ],
+          [
+            19.95762276717892,
+            50.07434202653036
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "S7HdzMlzEgUx7l5iagOFpOCOWiYzCXb4",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "arrow_forward",
+        "color": "#ffffff",
+        "widthMeters": 2.3,
+        "rotation": 115,
+        "iconName": "arrow-forward-icon",
+        "createdAt": "2026-12-29T18:25:18.647Z",
+        "zIndex": 50
+      },
+      "geometry": {
+        "coordinates": [
+          19.957891376190474,
+          50.07422644370328
+        ],
+        "type": "Point"
+      }
+    },
+    {
+      "id": "ZnykvTq2qnrDEUostw2GAiVCVe8EYNlT",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "roadway",
+        "color": "#615D5C",
+        "widthMeters": 4,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T18:58:34.902Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958963995210695,
+            50.074132776312865
+          ],
+          [
+            19.958770211515912,
+            50.07408355768638
+          ],
+          [
+            19.95863662445916,
+            50.074046511375144
+          ],
+          [
+            19.958595393886128,
+            50.073952307769105
+          ],
+          [
+            19.958597867721096,
+            50.07384222691621
+          ],
+          [
+            19.958607763058808,
+            50.07376072458362
+          ],
+          [
+            19.958628380484868,
+            50.07357390376896
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "guubemjaIW0z8RSjwqww9apFVVhboQ8P",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "roadway",
+        "color": "#615D5C",
+        "widthMeters": 4,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:00:12.338Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958393261020376,
+            50.07407060837025
+          ],
+          [
+            19.958550263321285,
+            50.074025975678126
+          ],
+          [
+            19.958687274256647,
+            50.0739955076115
+          ],
+          [
+            19.958816437219667,
+            50.074021166354015
+          ],
+          [
+            19.958921162874987,
+            50.0740719727431
+          ],
+          [
+            19.958986307180652,
+            50.07410796056928
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "2OJnWhOeGElOO7ku3V4R4pSQJYJv8n6N",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "roadway",
+        "color": "#615D5C",
+        "widthMeters": 4,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:02:55.538Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958673520292308,
+            50.07406251465906
+          ],
+          [
+            19.958571761607715,
+            50.07402487929315
+          ],
+          [
+            19.95854244130868,
+            50.07396621233954
+          ],
+          [
+            19.958545028393303,
+            50.07389536913064
+          ],
+          [
+            19.95856227562868,
+            50.07376973286969
+          ],
+          [
+            19.958584697014658,
+            50.073573252591274
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "QgbvX1wuPcqGjLNAZEYy60hnzbQgYSDD",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "sidewalk",
+        "color": "#A39887",
+        "fillOpacity": 1,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:03:50.678Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.95842802870314,
+              50.0741266573979
+            ],
+            [
+              19.958685293580572,
+              50.074104891261015
+            ],
+            [
+              19.958950735905006,
+              50.07414850748049
+            ],
+            [
+              19.958981117857576,
+              50.07406640632871
+            ],
+            [
+              19.958941941129297,
+              50.07400534350583
+            ],
+            [
+              19.958827609043283,
+              50.074013040504695
+            ],
+            [
+              19.958609338698665,
+              50.07400431723934
+            ],
+            [
+              19.958398229825036,
+              50.074080928091405
+            ],
+            [
+              19.95842802870314,
+              50.0741266573979
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "id": "gD0NhvdftNbOqjkGo2DYRyH6QUTpcKgk",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "bicycle_path",
+        "color": "#B85D4D",
+        "widthMeters": 1.5,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:09:27.553Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958956939701523,
+            50.073913773621314
+          ],
+          [
+            19.958623730149043,
+            50.07398019996694
+          ],
+          [
+            19.958382273567082,
+            50.07404947295086
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "pE2tGsINdo0yBdxLmrhBVwoRHmyKuk32",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "sidewalk",
+        "color": "#A39887",
+        "fillOpacity": 1,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:06:39.214Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.95860773964813,
+              50.07399918590619
+            ],
+            [
+              19.958941141604015,
+              50.07401971123582
+            ],
+            [
+              19.958957132106093,
+              50.07398994950472
+            ],
+            [
+              19.959014697911186,
+              50.073900664200295
+            ],
+            [
+              19.959001905510178,
+              50.07387295493396
+            ],
+            [
+              19.958960330206082,
+              50.073878599415394
+            ],
+            [
+              19.958941941129297,
+              50.07385396894597
+            ],
+            [
+              19.958937943504026,
+              50.07384114057152
+            ],
+            [
+              19.958933945878755,
+              50.07382318084129
+            ],
+            [
+              19.95883640381902,
+              50.073822154570905
+            ],
+            [
+              19.95879003136551,
+              50.073878086280615
+            ],
+            [
+              19.95877963753921,
+              50.073900664200295
+            ],
+            [
+              19.958752453686685,
+              50.07391759763277
+            ],
+            [
+              19.958722071734172,
+              50.07392786031636
+            ],
+            [
+              19.958686892631107,
+              50.07392632091393
+            ],
+            [
+              19.958654112102778,
+              50.0739134925588
+            ],
+            [
+              19.9586373220765,
+              50.07390117733448
+            ],
+            [
+              19.95861893299974,
+              50.07387603374218
+            ],
+            [
+              19.95860773964813,
+              50.07399918590619
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "id": "CCmzXhIVBIBsZpRPbnjBGIbOlyVBoeh2",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "bicycle_path",
+        "color": "#B85D4D",
+        "widthMeters": 1.5,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:07:41.777Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.959153815273936,
+            50.073937096729736
+          ],
+          [
+            19.95904268128899,
+            50.073958648353795
+          ],
+          [
+            19.95894593875451,
+            50.07397968683446
+          ],
+          [
+            19.958793229465527,
+            50.074053578011274
+          ],
+          [
+            19.958679696905875,
+            50.07409001042441
+          ],
+          [
+            19.95853418334204,
+            50.074087444762114
+          ],
+          [
+            19.958413493099016,
+            50.07410132534173
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "lCjAPkkW1YW1Ge20L9HKPloTdcxXZsJq",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "pedestrian_crossing",
+        "color": "#ffffff",
+        "widthMeters": 4.5,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:11:23.384Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958893170071917,
+            50.07404126456083
+          ],
+          [
+            19.958865986219337,
+            50.074058711076106
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "8Sp5ndFMN9W3xTervzLnaaeGGqr3V67m",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "pedestrian_crossing",
+        "color": "#ffffff",
+        "widthMeters": 4.5,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:16:56.702Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958531648138774,
+            50.07382949757496
+          ],
+          [
+            19.958624390369152,
+            50.07383024159901
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "ma4ddu4a6CxwMKiTmL1J6Do69rGicTOW",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "pedestrian_crossing",
+        "color": "#ffffff",
+        "widthMeters": 4.5,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:17:22.005Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95879596349357,
+            50.07383619379473
+          ],
+          [
+            19.958844428715764,
+            50.07383768184391
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "6rWJU3eW2bgm9o9sCym3EgLH4KkdqjYk",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "pedestrian_crossing",
+        "color": "#ffffff",
+        "widthMeters": 4.5,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:17:42.003Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958812193384603,
+            50.07408097720037
+          ],
+          [
+            19.95879712277167,
+            50.07410255379338
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "uIL2AKgUQ7ZxvcSOebvobgpd9UNSKvpr",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "bicycle_path",
+        "color": "#B85D4D",
+        "widthMeters": 1.5,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:23:02.351Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95883496371613,
+            50.07385813295815
+          ],
+          [
+            19.958829208968638,
+            50.073958565233596
+          ],
+          [
+            19.958849830147614,
+            50.074021968333426
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "LYRQMJ3lhiyoODVJR6ZezxaGKV88SJz5",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "pedestrian_crossing",
+        "color": "#ffffff",
+        "widthMeters": 4.5,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:26:00.362Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958968583212766,
+            50.0739802234651
+          ],
+          [
+            19.95893827413144,
+            50.073912603492886
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "0dgVYACmGMOZtK0posrfZyd5CTeE2jkP",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "roadway",
+        "color": "#615D5C",
+        "fillOpacity": 1,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:34:33.551Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.958480153207717,
+              50.0740143994276
+            ],
+            [
+              19.95852789239308,
+              50.07400145341575
+            ],
+            [
+              19.958525875243936,
+              50.07394405938882
+            ],
+            [
+              19.9585137723505,
+              50.073930250290346
+            ],
+            [
+              19.95850301422425,
+              50.07399152813946
+            ],
+            [
+              19.95849360086325,
+              50.07400274801853
+            ],
+            [
+              19.958480153207717,
+              50.0740143994276
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "id": "fNDJis3YZx4fuWexCftHfsZNv4OBPsDe",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "grass",
+        "color": "#138510",
+        "fillOpacity": 1,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:36:58.839Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.95848009072256,
+              50.074060094314945
+            ],
+            [
+              19.95839931879607,
+              50.074084860815105
+            ],
+            [
+              19.95840715043775,
+              50.074096027520284
+            ],
+            [
+              19.958470124506306,
+              50.07408645476292
+            ],
+            [
+              19.958518445556365,
+              50.07408451649576
+            ],
+            [
+              19.9585507602591,
+              50.074084322668085
+            ],
+            [
+              19.958605121441167,
+              50.0740885868569
+            ],
+            [
+              19.958690891306503,
+              50.074087811550356
+            ],
+            [
+              19.95857975288999,
+              50.07402985731301
+            ],
+            [
+              19.95848009072256,
+              50.074060094314945
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "id": "WCbPVNgrhMiH12bwwJGeQjedLt3c4NIW",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "roadway",
+        "color": "#615D5C",
+        "fillOpacity": 1,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:42:20.578Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.958374717752434,
+              50.07404480616913
+            ],
+            [
+              19.958308472195654,
+              50.07406433395764
+            ],
+            [
+              19.95841592865162,
+              50.07410808606227
+            ],
+            [
+              19.95838473161615,
+              50.07411797353811
+            ],
+            [
+              19.958325418733523,
+              50.07405988458876
+            ],
+            [
+              19.958374717752434,
+              50.07404480616913
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "id": "YASxq3JuxEe9VwpHQdN1Yy5Nmb8by95p",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "grass",
+        "color": "#138510",
+        "fillOpacity": 1,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:44:20.548Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.958724538813186,
+              50.07406618736317
+            ],
+            [
+              19.95862678502661,
+              50.07403669109806
+            ],
+            [
+              19.958615842437865,
+              50.07386673607428
+            ],
+            [
+              19.95862897354374,
+              50.073840048867
+            ],
+            [
+              19.958790194341617,
+              50.07384660362101
+            ],
+            [
+              19.958844177776257,
+              50.073947733998324
+            ],
+            [
+              19.95882885815226,
+              50.073966461822266
+            ],
+            [
+              19.958841259752035,
+              50.07401140857053
+            ],
+            [
+              19.958823751611902,
+              50.074041841240756
+            ],
+            [
+              19.95875590756532,
+              50.07407040111357
+            ],
+            [
+              19.958724538813186,
+              50.07406618736317
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "id": "mTqqDWXvELw8QwJ6Be6ARcWJSEjhICPx",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "bicycle_path",
+        "color": "#B85D4D",
+        "widthMeters": 1.5,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:53:57.720Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95119780509171,
+            50.052423506197385
+          ],
+          [
+            19.951307065766116,
+            50.05234420070889
+          ],
+          [
+            19.95138782365487,
+            50.05228217965876
+          ],
+          [
+            19.9514384952721,
+            50.05225472769263
+          ],
+          [
+            19.95153033757842,
+            50.05221405808476
+          ],
+          [
+            19.951593677099083,
+            50.05218152237384
+          ],
+          [
+            19.951663350572602,
+            50.0521449196722
+          ],
+          [
+            19.95175677636709,
+            50.05207171418587
+          ],
+          [
+            19.951850202160472,
+            50.0519974918422
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "9wen3j0tUaFDulizOIztPZwbWMg4OrPi",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "bicycle_path",
+        "color": "#B85D4D",
+        "widthMeters": 3,
+        "isDouble": true,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:54:54.389Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95183916773732,
+            50.05199240857348
+          ],
+          [
+            19.951738635981997,
+            50.05207309682609
+          ],
+          [
+            19.95165773933624,
+            50.05213663872965
+          ],
+          [
+            19.951611400479578,
+            50.05216437524837
+          ],
+          [
+            19.95154621192009,
+            50.052196650450185
+          ],
+          [
+            19.951467671486455,
+            50.052231951426904
+          ],
+          [
+            19.951427615865242,
+            50.05225061050422
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "lyPQN2oX7TZtchSfNQfLtcdX617fHjb1",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "sidewalk",
+        "color": "#b85d4d",
+        "fillOpacity": 1,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:55:20.090Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.951415177048233,
+              50.0522399356482
+            ],
+            [
+              19.951309362407272,
+              50.05233344625316
+            ],
+            [
+              19.951414263978137,
+              50.052267252374776
+            ],
+            [
+              19.951415177048233,
+              50.0522399356482
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "id": "RfDuiIXvHAoBtZ7c5eQarLPOwT4BQTFo",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "continuous_line",
+        "color": "#ffffff",
+        "widthMeters": 0.2,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:56:43.985Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.951459543377666,
+            50.052235928398375
+          ],
+          [
+            19.951407561838096,
+            50.052259949554156
+          ],
+          [
+            19.95137330127875,
+            50.05227562651234
+          ],
+          [
+            19.951336284121112,
+            50.05230596899739
+          ],
+          [
+            19.951300842162993,
+            50.05233884000114
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "hi082kNR37pmrShswUKcxmlCCV12DYTW",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "bicycle_path",
+        "color": "#B85D4D",
+        "widthMeters": 1.5,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:58:21.420Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.951422721776396,
+            50.052243687004875
+          ],
+          [
+            19.951547679055835,
+            50.05218466043283
+          ],
+          [
+            19.95163024994264,
+            50.05214295299126
+          ],
+          [
+            19.95168529720155,
+            50.05210442659342
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "yYawhOF9ZgiapxKoT7EJU3tGSizItalB",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "sidewalk",
+        "color": "#b85d4d",
+        "fillOpacity": 1,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T19:59:43.081Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.951515423402924,
+              50.05216305886938
+            ],
+            [
+              19.951547047724517,
+              50.05213940611844
+            ],
+            [
+              19.951574154286277,
+              50.05214431518078
+            ],
+            [
+              19.951592920367602,
+              50.0521447614592
+            ],
+            [
+              19.951617941808962,
+              50.052142976345465
+            ],
+            [
+              19.951558863405552,
+              50.05217332326697
+            ],
+            [
+              19.951515423402924,
+              50.05216305886938
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "id": "rii6RWISvqnwyshFL3qjptWeUmT85qpr",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "sidewalk",
+        "color": "#b85d4d",
+        "fillOpacity": 1,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T20:00:52.731Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.951602650928322,
+              50.05209299313992
+            ],
+            [
+              19.95156998404653,
+              50.052119546724555
+            ],
+            [
+              19.951599175727694,
+              50.052128249156425
+            ],
+            [
+              19.951622112049733,
+              50.05212802601713
+            ],
+            [
+              19.951646438451007,
+              50.0521257946248
+            ],
+            [
+              19.95168466565275,
+              50.05209745592819
+            ],
+            [
+              19.951660339251475,
+              50.05210236499485
+            ],
+            [
+              19.95164748101118,
+              50.05210504266708
+            ],
+            [
+              19.95163531781006,
+              50.05210593522466
+            ],
+            [
+              19.951622807089876,
+              50.0521048195277
+            ],
+            [
+              19.951612381489014,
+              50.052099687321856
+            ],
+            [
+              19.951602650928322,
+              50.05209299313992
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "id": "J6Tvajykb9aCnjzxCr9M81EfBZjVsFoC",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "continuous_line",
+        "color": "#ffffff",
+        "widthMeters": 0.2,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T20:01:34.310Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95154600516534,
+            50.05213985239686
+          ],
+          [
+            19.951574501806334,
+            50.0521447614592
+          ],
+          [
+            19.951593962927774,
+            50.05214498459844
+          ],
+          [
+            19.951614466609357,
+            50.052143199484675
+          ],
+          [
+            19.951641225650093,
+            50.052126017764095
+          ],
+          [
+            19.95162523972928,
+            50.052127802877834
+          ],
+          [
+            19.951600218287865,
+            50.052127802877834
+          ],
+          [
+            19.951571374126814,
+            50.052118877306555
+          ],
+          [
+            19.95154670020446,
+            50.05213985239686
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "56n246TjmePXwI22NJK04U8AWWr56pzu",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "continuous_line",
+        "color": "#ffffff",
+        "widthMeters": 0.2,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T20:01:53.258Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.951602650928322,
+            50.052093885697104
+          ],
+          [
+            19.951613424049214,
+            50.0521001336007
+          ],
+          [
+            19.951623502129934,
+            50.05210459638826
+          ],
+          [
+            19.95163775045046,
+            50.05210615836407
+          ],
+          [
+            19.95164713349115,
+            50.05210504266708
+          ],
+          [
+            19.951667637171767,
+            50.052101472437215
+          ],
+          [
+            19.95168049541303,
+            50.05209767906763
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "EdSW3b90gKoXcNxsFaAmA0z18AkN1kIB",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "triangle_markings",
+        "color": "#ffffff",
+        "widthMeters": 0.5,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T20:02:29.500Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95154463282617,
+            50.052143188342825
+          ],
+          [
+            19.951520184517904,
+            50.05216337150574
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "VAEorB7h6hHZztRCePuR2FZ2zZZ7Myha",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "triangle_markings",
+        "color": "#ffffff",
+        "widthMeters": 0.5,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T20:02:57.921Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95164043027873,
+            50.052125568114036
+          ],
+          [
+            19.951671863817353,
+            50.05210122015117
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "0uq2CYT6wu7KAo70UDGoFhy0b4VgpVp7",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "roadway",
+        "color": "#615D5C",
+        "widthMeters": 4,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T20:03:55.378Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.951464830184904,
+            50.052173096415316
+          ],
+          [
+            19.951316969531575,
+            50.052292876578065
+          ],
+          [
+            19.951269321634328,
+            50.0523352191546
+          ],
+          [
+            19.951234772902552,
+            50.052361382145364
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "AVnLILO25KHap6s2eNZfwe3L3HxEao3j",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "sidewalk",
+        "color": "#b85d4d",
+        "fillOpacity": 1,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T20:05:19.186Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              19.95142090586228,
+              50.05223640064773
+            ],
+            [
+              19.951431362732734,
+              50.05222633847251
+            ],
+            [
+              19.951486354091884,
+              50.05220685255051
+            ],
+            [
+              19.95142090586228,
+              50.05223640064773
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      }
+    },
+    {
+      "id": "pY6u7VJ3ZGtL8UiDAkxC54OEmlY8Lohp",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "continuous_line",
+        "color": "#ffffff",
+        "widthMeters": 0.2,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T20:06:03.202Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.951437567657905,
+            50.05222407713882
+          ],
+          [
+            19.951475789136026,
+            50.05221040703756
+          ],
+          [
+            19.951555249577638,
+            50.05217262587226
+          ],
+          [
+            19.951514513528338,
+            50.05216358422163
+          ],
+          [
+            19.951438070572152,
+            50.052223969500204
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "b99x8DNA5idpJXpR32YzimmuPzKajoSq",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "triangle_markings",
+        "color": "#ffffff",
+        "widthMeters": 0.5,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:08:39.291Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95855860970258,
+            50.07404281698629
+          ],
+          [
+            19.95850397884672,
+            50.0739929511098
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "jMW4YAsE1lhDdscMXOF5iSMNKkqbM2y7",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "triangle_markings",
+        "color": "#ffffff",
+        "widthMeters": 0.3,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:09:32.277Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958834192023744,
+            50.07400658631556
+          ],
+          [
+            19.958859686422954,
+            50.07401398828256
+          ],
+          [
+            19.958874861660888,
+            50.07402100067182
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "pi2qtpErI4YwQ1HT3INhRbqk8HfvLHg8",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "triangle_markings",
+        "color": "#ffffff",
+        "widthMeters": 0.3,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:09:50.191Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958815374728317,
+            50.07394698095837
+          ],
+          [
+            19.9588056625758,
+            50.07393568320296
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "WN57Hgqbs12idIM44hJi7z9H60Jr8MAt",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "triangle_markings",
+        "color": "#ffffff",
+        "widthMeters": 0.3,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:10:06.169Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95876052165795,
+            50.07406045069624
+          ],
+          [
+            19.9587798492212,
+            50.07406631457991
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "ue2GS92qoYAMrYXmCq6co09nYg8uSwcU",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "dashed_line",
+        "color": "#ffffff",
+        "widthMeters": 0.1,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:11:00.276Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958483316520415,
+            50.07402578165485
+          ],
+          [
+            19.95851949292961,
+            50.074014959844675
+          ],
+          [
+            19.958561577957937,
+            50.074003246932364
+          ],
+          [
+            19.958634339943586,
+            50.07398505624545
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "dlHHaskqZG5IjhIJVP5Ms2129tLIgpH4",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "dashed_line",
+        "color": "#ffffff",
+        "widthMeters": 0.1,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:12:59.614Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95862714835235,
+            50.07397256711275
+          ],
+          [
+            19.958605996612306,
+            50.073977454165146
+          ],
+          [
+            19.958517616022817,
+            50.07400045724768
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "rRAmv7yqr78ZP54RPjkDrZWeowlE4tkV",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "dashed_line",
+        "color": "#ffffff",
+        "widthMeters": 0.1,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:11:26.078Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958779140833315,
+            50.07406748481742
+          ],
+          [
+            19.958752815728076,
+            50.07407828677265
+          ],
+          [
+            19.958735121805717,
+            50.07408438018206
+          ],
+          [
+            19.958716564763847,
+            50.07408991964485
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "MuXdCxEFRlNaLPr1phtdKvCEzHhWQVJd",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "dashed_line",
+        "color": "#ffffff",
+        "widthMeters": 0.1,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:11:45.376Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95875497352378,
+            50.07406166837913
+          ],
+          [
+            19.958726922182052,
+            50.074072470335665
+          ],
+          [
+            19.958709228259693,
+            50.074077178879804
+          ],
+          [
+            19.95867988224171,
+            50.07408299531656
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "9KeLXwamU7jb7CZfOPnQmmPtsveTCHgj",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "dashed_line",
+        "color": "#ffffff",
+        "widthMeters": 0.1,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:13:33.789Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95884603248308,
+            50.07386390905657
+          ],
+          [
+            19.958838695977676,
+            50.073955864474925
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "LWahptwVe9sas7XecV9KxBjwWoJ4qMkn",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "dashed_line",
+        "color": "#ffffff",
+        "widthMeters": 0.1,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:14:13.602Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958825749204664,
+            50.07386224721023
+          ],
+          [
+            19.95881884425961,
+            50.07394644736161
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "ggXASiHp16n9oNJEPNq7LpYBanqyUJcJ",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "continuous_line",
+        "color": "#ffffff",
+        "widthMeters": 0.2,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:14:45.908Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.959120935624497,
+            50.07393675327282
+          ],
+          [
+            19.958993194133228,
+            50.07395918816141
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "uk1UYccdjF2XQ00flfm8mJs6N9CWillB",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "dashed_line",
+        "color": "#ffffff",
+        "widthMeters": 0.1,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:15:14.096Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958873652264458,
+            50.07402316908164
+          ],
+          [
+            19.95882704388208,
+            50.07404615787624
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "xWwzwlRCmT6IQq535vgjBzMQkAq79cy6",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "dashed_line",
+        "color": "#ffffff",
+        "widthMeters": 0.1,
+        "isDouble": false,
+        "smooth": true,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:16:16.524Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958808055282304,
+            50.07403895656819
+          ],
+          [
+            19.95883438038865,
+            50.07402344605529
+          ],
+          [
+            19.958833948828328,
+            50.07400848948396
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "pZH8LhvUKYk0pKn4Sorhu6DI96RBwrGA",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "dashed_line",
+        "color": "#ffffff",
+        "widthMeters": 0.1,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:17:26.309Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958809349959694,
+            50.07393509142901
+          ],
+          [
+            19.958906019196434,
+            50.073916534166926
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "Dtt5nMzZUTvUU6XQFpTUiakF5Cdo3JEp",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "dashed_line",
+        "color": "#ffffff",
+        "widthMeters": 0.1,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:17:52.978Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.95881970737787,
+            50.073946170387615
+          ],
+          [
+            19.9589124925823,
+            50.07392927497426
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "nkn0Mn3sn3wTuiwKev42y2R63HZZLaya",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "dashed_line",
+        "color": "#ffffff",
+        "widthMeters": 0.2,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:21:13.324Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958627114128802,
+            50.0734445632944
+          ],
+          [
+            19.958605584776308,
+            50.07359549429742
+          ],
+          [
+            19.95858074321532,
+            50.07380169504063
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "TnuIhfm5iZnbUES1gKOe8aQlkOQ2Gp0E",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "continuous_line",
+        "color": "#ffffff",
+        "widthMeters": 0.2,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:22:11.301Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958568670165363,
+            50.0735868477891
+          ],
+          [
+            19.9585946370847,
+            50.07358795883229
+          ],
+          [
+            19.95856693903724,
+            50.07361129073911
+          ],
+          [
+            19.958585115881277,
+            50.07363906680399
+          ],
+          [
+            19.958562611218156,
+            50.073663509727766
+          ],
+          [
+            19.958579922496966,
+            50.073689619200934
+          ],
+          [
+            19.958555686706916,
+            50.07371295105827
+          ],
+          [
+            19.958574729113792,
+            50.0737418381039
+          ],
+          [
+            19.958549627758515,
+            50.07376461441649
+          ],
+          [
+            19.958571266857547,
+            50.073793501431
+          ],
+          [
+            19.958542703247247,
+            50.07379294591195
+          ]
+        ],
+        "type": "LineString"
+      }
+    },
+    {
+      "id": "FoW3YgiHbL1ksgguravtTAMSn7IoChpA",
+      "type": "Feature",
+      "properties": {
+        "infrastructureType": "continuous_line",
+        "color": "#ffffff",
+        "widthMeters": 0.2,
+        "isDouble": false,
+        "smooth": false,
+        "zIndex": 50,
+        "createdAt": "2026-12-29T22:23:28.540Z"
+      },
+      "geometry": {
+        "coordinates": [
+          [
+            19.958842398280154,
+            50.07380503658882
+          ],
+          [
+            19.958811146528944,
+            50.07380400947633
+          ],
+          [
+            19.958840331322335,
+            50.07377717884938
+          ],
+          [
+            19.958819823089016,
+            50.07375389187831
+          ],
+          [
+            19.958844275213806,
+            50.07373364232873
+          ],
+          [
+            19.95882613331537,
+            50.07370681166276
+          ],
+          [
+            19.95885137421729,
+            50.07368453713602
+          ],
+          [
+            19.95883480987544,
+            50.07365618772343
+          ],
+          [
+            19.958860839555683,
+            50.07363593813261
+          ],
+          [
+            19.958840331322335,
+            50.07360606997091
+          ],
+          [
+            19.958864783447154,
+            50.07360708245139
+          ]
+        ],
+        "type": "LineString"
+      }
+    }
+  ]
+}
