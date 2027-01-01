@@ -5,7 +5,7 @@
 // Przepisy: Prawo o ruchu drogowym (art. 17, 27, 33) oraz rozporządzenie w sprawie znaków
 // i sygnałów drogowych (§ 37, 40, 44). Stan sprawdzony 31.12.2026.
 (()=>{
-const NIEBIESKI='#2632ef',ZIELONY='#159924',CZERWONY='#e32626',POMARANCZ='#ee9a12';
+const NIEBIESKI='#230ffa',ZIELONY='#1c9e05',CZERWONY='#fd0d0d',POMARANCZ='#faa004';
 
 // Znaki z assets/znaki/ (źródła: ZRODLA.txt). Jeden rysunek to jeden słupek: znak i ewentualna tabliczka.
 const ZNAKI={
